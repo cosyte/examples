@@ -1,11 +1,12 @@
 // @ts-check
+import { toISO } from "@cosyte/dates";
 import { generate271 } from "@cosyte/synth/x12";
-import { build270, get270Inquiry, get271Eligibility, parseX12, serializeX12, toISO } from "@cosyte/x12";
+import { build270, get270Inquiry, get271Eligibility, parseX12, serializeX12, toObject } from "@cosyte/x12";
 
 /**
  * Labels for the EB-01 benefit types this starter names. They are values of ASC X12 data element
  * 1390 (Eligibility or Benefit Information Code), which EB-01 of the 005010X279A1 271 carries.
- * The @cosyte/x12 0.1 line bundles no table for EB-01 (its `X12EligibilityBenefit` documentation
+ * The @cosyte/x12 0.2 line bundles no table for EB-01 (its `X12EligibilityBenefit` documentation
  * names 1, 6, and I), so we keep this short list and print any other code as sent.
  *
  * @type {Readonly<Record<string, string>>}
@@ -46,17 +47,29 @@ export function label(table, code) {
 }
 
 /**
- * A DTP or DMG date for display. `toISO` from @cosyte/x12 reads a `D8` (`CCYYMMDD`) day as
- * `YYYY-MM-DD`. It answers `undefined` for an `RD8` range, which is not a single day, so a range
- * prints as its two days. Anything else prints as sent, with its format qualifier.
+ * A DTP or DMG date as `YYYY-MM-DD`, or `undefined` when it is not one calendar day. `toObject` from
+ * @cosyte/x12 reads a `D8` (`CCYYMMDD`) day into date parts and answers `undefined` for anything else,
+ * and `toISO` from @cosyte/dates writes those parts at their own precision.
+ *
+ * @param {{ formatQualifier: string, value: string }} date
+ */
+function isoDay(date) {
+  const parts = toObject(date);
+  return parts === undefined ? undefined : toISO(parts);
+}
+
+/**
+ * A DTP or DMG date for display. A `D8` (`CCYYMMDD`) day prints as `YYYY-MM-DD`. An `RD8` range is
+ * not a single day, so it prints as its two days. Anything else prints as sent, with its format
+ * qualifier.
  *
  * @param {{ formatQualifier: string, value: string }} date
  * @returns {string}
  */
 export function formatDate({ formatQualifier, value }) {
-  const day = (/** @type {string} */ text) => toISO({ formatQualifier: "D8", value: text }) ?? text;
+  const day = (/** @type {string} */ text) => isoDay({ formatQualifier: "D8", value: text }) ?? text;
   if (formatQualifier === "RD8") return value.split("-").map(day).join(" to ");
-  return toISO({ formatQualifier, value }) ?? `${value} (${formatQualifier})`;
+  return isoDay({ formatQualifier, value }) ?? `${value} (${formatQualifier})`;
 }
 
 /**

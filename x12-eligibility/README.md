@@ -13,6 +13,7 @@ their synthetic values in comments, to show what each holds. Payers and provider
 when they are organizations (`NM1-02` is `2`).
 
 Libraries: [`@cosyte/x12`](https://github.com/cosyte/x12),
+[`@cosyte/dates`](https://github.com/cosyte/dates),
 [`@cosyte/synth`](https://github.com/cosyte/synth).
 
 ## Run it
@@ -116,8 +117,8 @@ on synthetic data.
    co-payment, deductible, out of pocket, non-covered) and prints any other code as sent. Coverage
    status comes from `EB-01` codes 1 to 8, cost sharing from `A`, `B`, `C`, and `G`. `src/main.js`
    prints each date's precision from its format qualifier (`D8` a day, `RD8` a range of days);
-   `formatDate` in `src/eligibility.js` reads a `D8` day as `YYYY-MM-DD` through `toISO` when you
-   need the value itself.
+   `formatDate` in `src/eligibility.js` reads a `D8` day as `YYYY-MM-DD` through `toObject` from
+   `@cosyte/x12` and `toISO` from `@cosyte/dates` when you need the value itself.
 5. The `AAA` conditions tell a rejected inquiry from a member with no benefit lines, since both come
    back with no benefits. `describeRejection` prints each one with the payer's reject reason
    (`AAA-03`) and follow-up action (`AAA-04`) codes as sent.
@@ -136,7 +137,7 @@ The code is in [`src/eligibility.js`](src/eligibility.js) and [`src/main.js`](sr
 - On the 0.1 line, `@cosyte/synth` writes no 270, so the starter builds the 270 from the parties,
   member, and trace of the synthetic 271, and the trace matches by construction. The 271 echoes
   `TRN-02` but no `TRN-03`, so the match here is on `TRN-02` alone.
-- On the 0.1 line, `@cosyte/x12` bundles no descriptions for `AAA` codes (the package has no
+- On the 0.2 line, `@cosyte/x12` bundles no descriptions for `AAA` codes (the package has no
   permission to redistribute them), so a rejection prints its codes as sent, and each code also
   raises an `X12_271_AAA_UNKNOWN_CODE` warning.
 - The synthetic 271 carries one benefit line: active coverage with an amount and a percent. It has

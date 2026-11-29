@@ -116,8 +116,8 @@ The starter's code, every file of `astm-lab-results/` as this release holds it, 
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/astm": "^0.1.9",
-    "@cosyte/synth": "^0.1.13"
+    "@cosyte/astm": "^0.2.0",
+    "@cosyte/synth": "^0.1.14"
   }
 }
 ```

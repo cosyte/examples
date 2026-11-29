@@ -138,7 +138,8 @@ on synthetic data.
 3. `deidentifyDicom(dataset, { uidMap })` from `@cosyte/deid/dicom` applies the PS3.15 Annex E Basic
    Application Level Confidentiality Profile that `@cosyte/dicom` implements, and folds its report into
    the value-free manifest `@cosyte/deid` produces for every format. The input dataset is not changed.
-4. `serializeDicom` from `@cosyte/dicom` writes the de-identified dataset back to Part 10, and
+4. `serializeDicom(dataset, { normalize: true })` from `@cosyte/dicom` writes the de-identified
+   dataset back to Part 10 in canonical form (ascending tag order, even-length values), and
    `parseDicom` reads those bytes again, so the header we print is the one a recipient would read.
 5. `src/main.js` ends with a check you can keep in your own pipeline: every identifying value read from
    the input is searched for in the written bytes and in the manifest, and the process exits 1 if one

@@ -126,7 +126,7 @@ The starter's code, every file of `hl7-mllp-listener/` as this release holds it,
   "dependencies": {
     "@cosyte/hl7": "^0.1.17",
     "@cosyte/mllp": "^0.1.16",
-    "@cosyte/synth": "^0.1.13"
+    "@cosyte/synth": "^0.1.14"
   }
 }
 ```

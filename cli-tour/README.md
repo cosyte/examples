@@ -24,7 +24,7 @@ Node 22 or later, and bash. `npm start` runs `bash tour.sh`; after `npm install`
 ```text
 == The CLI: cosyte from node_modules/.bin
 $ cosyte --version
-0.1.14
+0.1.15
 exit 0
 
 == Synthetic input from @cosyte/synth
@@ -83,7 +83,7 @@ exit 0
 
 == 6. redact: a de-identified copy via @cosyte/deid (exit 1, and no copy, if it blocks a locus)
 $ cosyte redact out/adt-a01.hl7 > out/adt-a01.redacted.hl7
-cosyte: redact: delegated to @cosyte/deid 0.2.15: Safe-Harbor-transformed per the configured policy
+cosyte: redact: delegated to @cosyte/deid 0.2.17: Safe-Harbor-transformed per the configured policy
 cosyte: redact: DATES generalize MSH-7[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: DATES generalize EVN-2[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: MRN redact PID-3[0] x1 removed DEID_CATEGORY_REMOVED
@@ -130,9 +130,8 @@ helpers in `test/integration/support.js` are fully covered. They call the librar
 on synthetic data.
 
 - `cosyte convert` turns a synthetic ADT^A01 into a Bundle, and the Bundle is piped into
-  `cosyte validate -` and `cosyte redact -`, each a child process: it is valid, and `redact` refuses
-  it whole (exit 1, nothing on stdout) because `@cosyte/deid` blocks one locus, the data-absent-reason
-  extension `@cosyte/transform` writes on the `MessageHeader`'s missing `source.endpoint`. No stream
+  `cosyte validate -` and `cosyte redact -`, each a child process: it is valid, and `redact` writes a
+  de-identified Bundle with no locus blocked (exit 0). No stream, and not the de-identified Bundle,
   carries a PID value.
 - For HL7 v2, X12 835, 837P and 271, C-CDA, ASTM, FHIR, and NCPDP SCRIPT (with `--format ncpdp`,
   since the CLI does not detect it), `cosyte validate` exits 0 and `cosyte fmt` writes the input back
@@ -144,7 +143,7 @@ on synthetic data.
   with `TERM_TRANSLATE_UNMAPPED` on a code the map does not carry.
 - An NCPDP Telecom B1 claim validates with `cosyte validate --format ncpdp`.
 - The full suite pipes `convert`, `validate -` and `redact -` over 12 seeds of each HL7 v2 kind, and
-  `redact` refuses every Bundle over that same one locus. On the synthetic ORU^R01 and SIU^S12,
+  `redact` de-identifies every Bundle with no locus blocked. On the synthetic ORU^R01 and SIU^S12,
   `convert` exits 1 because the transform withholds a resource it cannot emit valid, and writes the
   Bundle all the same. It also runs `validate` and `fmt` over 12 seeds of every format.
 

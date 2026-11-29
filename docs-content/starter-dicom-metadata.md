@@ -154,8 +154,8 @@ The starter's code, every file of `dicom-metadata/` as this release holds it, ex
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/deid": "^0.2.15",
-    "@cosyte/dicom": "^0.1.17"
+    "@cosyte/deid": "^0.2.17",
+    "@cosyte/dicom": "^0.2.0"
   }
 }
 ```
@@ -164,6 +164,7 @@ The starter's code, every file of `dicom-metadata/` as this release holds it, ex
 
 ```js title="dicom-metadata/src/dicom.js"
 // @ts-check
+import { Buffer } from "node:buffer";
 import { deidentifyDicom } from "@cosyte/deid/dicom";
 import { Dictionary, parseDicom, serializeDicom } from "@cosyte/dicom";
 
@@ -253,7 +254,7 @@ export function displayValue(element) {
  * @param {Element | undefined} element
  */
 function writtenText(element) {
-  return element === undefined ? "" : element.rawBytes.toString("latin1").replace(/[\0 ]+$/, "");
+  return element === undefined ? "" : Buffer.from(element.rawBytes).toString("latin1").replace(/[\0 ]+$/, "");
 }
 
 /**
@@ -284,7 +285,9 @@ export function identifyingValues(dataset) {
 /**
  * De-identify a parsed header with @cosyte/deid's DICOM adapter, which applies @cosyte/dicom's PS3.15
  * Annex E Basic Profile. We write the result to Part 10 bytes and parse those bytes again, so what we
- * print and check is what a recipient would read. The input dataset is never changed.
+ * print and check is what a recipient would read. `{ normalize: true }` writes the canonical form for
+ * that recipient: every Data Set in ascending tag order, odd-length values padded, and no retired group
+ * lengths. The input dataset is never changed.
  *
  * Pass the same `uidMap` for every file of a study to keep the remapped UIDs consistent across them.
  *
@@ -293,7 +296,7 @@ export function identifyingValues(dataset) {
  */
 export function deidentifyHeader(input, uidMap = new Map()) {
   const { dataset, manifest, warnings, burnedInAnnotationHazard } = deidentifyDicom(input, { uidMap });
-  const bytes = serializeDicom(dataset);
+  const bytes = serializeDicom(dataset, { normalize: true });
   return { bytes, output: parseDicom(bytes), manifest, warnings, burnedInAnnotationHazard };
 }
 ```
@@ -302,6 +305,7 @@ export function deidentifyHeader(input, uidMap = new Map()) {
 
 ```js title="dicom-metadata/src/main.js"
 // @ts-check
+import { Buffer } from "node:buffer";
 import { Dictionary, parseDicom } from "@cosyte/dicom";
 import { deidentifyHeader, displayValue, identifyingValues, readMetadata } from "./dicom.js";
 import { syntheticCtHeader } from "./part10.js";
@@ -378,7 +382,7 @@ console.log(`UIDs remapped: ${uidMap.size} (the map links output to source: keep
 
 // A check you can keep in your own pipeline: no identifying value from the input survives in the
 // written file, and the manifest names attributes and actions but never a value.
-const outputText = bytes.toString("latin1");
+const outputText = Buffer.from(bytes).toString("latin1");
 const manifestText = JSON.stringify(manifest);
 const identifiers = identifyingValues(input);
 const leaked = identifiers.filter((value) => outputText.includes(value));

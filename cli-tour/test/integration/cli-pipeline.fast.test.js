@@ -9,7 +9,7 @@ import {
   HL7_KINDS,
   INPUTS,
   assertAbsent,
-  assertConvertedBundleRefused,
+  assertConvertedBundleRedacted,
   cli,
   identifiersOf,
   telecomClaim,
@@ -19,7 +19,7 @@ import { patientIdentifiers } from "../../src/make-fixtures.js";
 
 const SEED = 1;
 
-test("convert piped into validate and into redact: a valid Bundle, which redact refuses whole over one blocked locus", async () => {
+test("convert piped into validate and into redact: a valid Bundle, which redact de-identifies with nothing blocked", async () => {
   const wire = HL7_KINDS["ADT^A01"](SEED);
   const identifiers = patientIdentifiers(wire);
   const file = writeInput("pipe-adt-a01.hl7", wire);
@@ -34,9 +34,8 @@ test("convert piped into validate and into redact: a valid Bundle, which redact 
   assert.equal(validated.code, 0, "the converted Bundle is not valid");
   assert.match(validated.stderr, /^cosyte: validate: fhir is valid/m);
 
-  // redact emits nothing when @cosyte/deid blocks a locus, and every converted Bundle carries one.
   const redacted = await cli(["redact", "-"], converted.stdout);
-  assertConvertedBundleRefused(redacted, "the converted Bundle");
+  assertConvertedBundleRedacted(redacted, identifiers, "the converted Bundle");
   for (const stream of [converted.stderr, validated.stderr, redacted.stderr]) {
     assertAbsent(stream, identifiers, "the CLI's stderr");
   }

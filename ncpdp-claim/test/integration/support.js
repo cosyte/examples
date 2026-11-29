@@ -57,7 +57,9 @@ export function fieldValues(transaction) {
 }
 
 /**
- * Parse a request, write it back, and assert the text is unchanged and read with no warning.
+ * Parse a request, write it back in canonical form, and assert the text is unchanged and read with no
+ * warning. `{ normalize: true }` re-encodes the parsed fields rather than giving back the text that was
+ * read, so the check proves the request was already canonical and every field decoded intact.
  *
  * @param {string} wire
  * @param {string} label
@@ -65,7 +67,7 @@ export function fieldValues(transaction) {
 export function checkRoundTrip(wire, label) {
   const transaction = parseTelecom(wire);
   assert.deepEqual(transaction.warnings, [], `${label}: the parser warned`);
-  assert.equal(serializeTelecom(transaction), wire, `${label}: parse then serialize changed the text`);
+  assert.equal(serializeTelecom(transaction, { normalize: true }), wire, `${label}: parse then serialize changed the text`);
 }
 
 /**

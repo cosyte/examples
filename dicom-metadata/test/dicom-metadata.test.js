@@ -65,7 +65,7 @@ test("de-identification leaves no identifying value and remaps UIDs consistently
   const identifiers = identifyingValues(input);
   assert.ok(identifiers.length >= 10, `expected identifiers in the header, got ${identifiers.length}`);
   for (const value of identifiers) {
-    assert.ok(!bytes.toString("latin1").includes(value), "an input identifier survived in the output");
+    assert.ok(!Buffer.from(bytes).toString("latin1").includes(value), "an input identifier survived in the output");
     assert.ok(!JSON.stringify(manifest).includes(value), "an input identifier appears in the manifest");
   }
 
