@@ -135,5 +135,12 @@ export function checkDeid(xml, label) {
   assertAbsent(JSON.stringify(manifest), values, `${label}: the manifest`);
   assertAbsent(JSON.stringify(unexaminedResiduals), values, `${label}: the residual list`);
   const kept = /** @type {any} */ (output.getPatient());
-  assert.equal(kept.birthTime.raw, birthTime.raw.slice(0, 4), `${label}: the birth date keeps more than its year`);
+  // A birth year that shows an age over 89 is removed and masked, not kept: the policy measures the
+  // age by year alone, against the UTC year the pass runs in.
+  const birthYear = birthTime.raw.slice(0, 4);
+  if (new Date().getUTCFullYear() - Number(birthYear) >= 90) {
+    assert.deepEqual(kept.birthTime, { nullFlavor: "MSK" }, `${label}: the birth date keeps a year that shows an age over 89`);
+  } else {
+    assert.equal(kept.birthTime.raw, birthYear, `${label}: the birth date keeps more than its year`);
+  }
 }

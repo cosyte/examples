@@ -24,7 +24,8 @@ Libraries: [`@cosyte/x12`](https://docs.cosyte.com/x12/),
   taken from the ISA. A tolerated deviation arrives on `warnings` with a stable code.
 - **The typed 271.** `get271Eligibility` returns each subscriber with its payer, provider, name,
   member ID, `REF`, `DTP` and `TRN` rows, and its `EB` benefit lines. Amounts and percents are
-  `X12Decimal`, never a float, and each service type code comes with its description.
+  `X12Decimal`, never a float. Each service type code comes with a `description`, which reads
+  `undefined` because the package bundles that code list without its description text.
 - **What a front desk asks.** `describeSubscriber` in `src/eligibility.js` labels seven `EB-01`
   benefit types and prints any other code as sent: coverage status from codes 1 to 8, cost sharing
   from `A`, `B`, `C` and `G`.
@@ -62,9 +63,7 @@ reads as one.
   271 and the trace matches by construction.
 - On the 0.1 line, `@cosyte/x12` bundles no descriptions for `AAA` codes, so a rejection prints its
   codes as sent.
-- The synthetic 271 carries one benefit line, so the cost-sharing path runs only in the test. Its
-  `EB-08` percent is a whole number where the 271 guide defines a decimal fraction: read it as a
-  placeholder.
+- The synthetic 271 carries one benefit line, so the cost-sharing path runs only in the test.
 - The output says whether a subscriber name, member ID and date of birth are there and never prints
   them, synthetic as they are. A production service should not write PHI to its logs either.
 
@@ -88,9 +87,9 @@ Subscriber: name present
 
 Benefits (EB):
   1 Active Coverage, coverage level IND, in network Y
-    service types  98 Professional (Physician) Visit - Office; 35 Dental Care
+    service types  98 (no bundled description); 35 (no bundled description)
     amount         717.00
-    percent        80
+    percent        .8
 
 Coverage status: 1 Active Coverage
 Cost sharing (co-insurance, co-payment, deductible, out of pocket): none stated
@@ -102,7 +101,7 @@ The 270 inquiry this 271 answers, built with build270 (@cosyte/synth writes no 2
   to               PLACEHOLDER BENEFIT ADMIN, ID qualifier PI
   from             MOCK CARE ASSOCIATES, ID qualifier XX
   about            a person, name not printed, ID qualifier MI
-  asks for         30 Health Benefit Plan Coverage
+  asks for         30 (no bundled description)
   trace            TRN-02 present, originator 9SYNTHETIC (TRN-03)
   The 271 echoes this trace, so it answers this 270.
 
@@ -132,8 +131,8 @@ The starter's code, every file of `x12-eligibility/` as this release holds it, e
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/synth": "^0.1.0",
-    "@cosyte/x12": "^0.1.0"
+    "@cosyte/synth": "^0.1.13",
+    "@cosyte/x12": "^0.1.19"
   }
 }
 ```

@@ -49,9 +49,8 @@ parser, leaving a frame warning and one result fewer.
 
 ## Before you build on it
 
-- On the 0.1 line, `@cosyte/synth` writes its sender into header fields H.3 and H.4 rather than
-  H.5, so the sender reads `not sent`, and writes each test's name and LOINC in components 5 and 6 of
-  the Universal Test ID, so the table shows the local code alone.
+- On the 0.1 line, `@cosyte/synth` writes each test's name and LOINC in components 5 and 6 of the
+  Universal Test ID, so the table shows the local code alone.
 - `@cosyte/synth` pairs values and flags without clinical coherence. The parser reports the flag the
   analyzer sent and never recomputes it.
 - The upload is decoded as one byte stream after the fact. On a live link the analyzer also runs the
@@ -63,9 +62,9 @@ parser, leaving a frame warning and one result fewer.
 What `npm start` prints, as the starter's README gives it. This section and the next are generated from the starter by `scripts/docs-content.mjs`, and CI fails when they no longer match it.
 
 ```text
-Synthetic E1381-framed upload from @cosyte/synth (seed 1033), 494 bytes:
+Synthetic E1381-framed upload from @cosyte/synth (seed 1033), 485 bytes:
   Frame  End  Checksum  Record
-  1      ETX  05 ok     H, 37 characters
+  1      ETX  A3 ok     H, 28 characters
   2      ETX  26 ok     P, 60 characters
   3      ETX  1C ok     O, 47 characters
   4      ETX  DD ok     R, 55 characters
@@ -78,8 +77,8 @@ Synthetic E1381-framed upload from @cosyte/synth (seed 1033), 494 bytes:
 
 Message 1: results
   Delimiters    field |  repeat \  component ^  escape &
-  Sender (H.5)  not sent
-  Other fields  H.3 FIXTURE-HOST, H.4 MOCK-CHEM^ModelC^2
+  Sender (H.5)  FIXTURE-HOST
+  Other fields  H.12 T
   Patient       practice ID and laboratory ID sent
   Order         specimen ID sent, priority R
 
@@ -117,8 +116,8 @@ The starter's code, every file of `astm-lab-results/` as this release holds it, 
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/astm": "^0.1.0",
-    "@cosyte/synth": "^0.1.0"
+    "@cosyte/astm": "^0.1.9",
+    "@cosyte/synth": "^0.1.13"
   }
 }
 ```

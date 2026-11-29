@@ -4,14 +4,22 @@
 // the libraries.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseResource, resourceType, serializeResource } from "@cosyte/fhir";
 import { parseHL7 } from "@cosyte/hl7";
-import { HL7_KINDS, INPUTS, assertAbsent, cli, identifiersOf, telecomClaim, writeInput } from "./support.js";
+import {
+  HL7_KINDS,
+  INPUTS,
+  assertAbsent,
+  assertConvertedBundleRefused,
+  cli,
+  identifiersOf,
+  telecomClaim,
+  writeInput,
+} from "./support.js";
 import { patientIdentifiers } from "../../src/make-fixtures.js";
 
 const SEED = 1;
 
-test("convert piped into validate and into redact: a valid Bundle, then one with no PID identifier", async () => {
+test("convert piped into validate and into redact: a valid Bundle, which redact refuses whole over one blocked locus", async () => {
   const wire = HL7_KINDS["ADT^A01"](SEED);
   const identifiers = patientIdentifiers(wire);
   const file = writeInput("pipe-adt-a01.hl7", wire);
@@ -26,16 +34,12 @@ test("convert piped into validate and into redact: a valid Bundle, then one with
   assert.equal(validated.code, 0, "the converted Bundle is not valid");
   assert.match(validated.stderr, /^cosyte: validate: fhir is valid/m);
 
+  // redact emits nothing when @cosyte/deid blocks a locus, and every converted Bundle carries one.
   const redacted = await cli(["redact", "-"], converted.stdout);
-  assert.equal(redacted.code, 0, "redact refused the converted Bundle");
-  const { resource } = parseResource(redacted.stdout);
-  assert.equal(resourceType(resource), "Bundle");
-  assertAbsent(redacted.stdout, identifiers, "the redacted Bundle");
+  assertConvertedBundleRefused(redacted, "the converted Bundle");
   for (const stream of [converted.stderr, validated.stderr, redacted.stderr]) {
     assertAbsent(stream, identifiers, "the CLI's stderr");
   }
-  // The redacted Bundle validates too, in the next process down the pipe.
-  assert.equal((await cli(["validate", "-"], serializeResource(resource))).code, 0);
 });
 
 for (const [name, { file, format, make }] of Object.entries(INPUTS)) {
@@ -109,11 +113,7 @@ test("map-codes translates a local code through a ConceptMap, and exits 1 on a c
   assert.equal(JSON.parse(unmapped.stdout).result.code, "TERM_TRANSLATE_UNMAPPED");
 });
 
-test(
-  "an NCPDP Telecom B1 claim validates through the CLI",
-  { todo: "@cosyte/cli 0.1.8 reads NCPDP as SCRIPT only: a Telecom claim is undetected (65), and --format ncpdp fails with NCPDP_SCRIPT_NOT_XML" },
-  async () => {
-    const result = await cli(["validate", "--format", "ncpdp", writeInput("claim.b1.ncpdp", telecomClaim(SEED))]);
-    assert.equal(result.code, 0);
-  },
-);
+test("an NCPDP Telecom B1 claim validates through the CLI", async () => {
+  const result = await cli(["validate", "--format", "ncpdp", writeInput("claim.b1.ncpdp", telecomClaim(SEED))]);
+  assert.equal(result.code, 0);
+});

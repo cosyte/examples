@@ -53,7 +53,7 @@ on stderr without its value. It also checks that the tour's own output holds no 
 
 ## Before you build on it
 
-- On the 0.1 line, the default policy of `@cosyte/deid` blocks a visit number (`PV1-19`) and a placer
+- On the 0.2 line, the default policy of `@cosyte/deid` blocks a visit number (`PV1-19`) and a placer
   or filler order number. Many real ADT messages carry a visit number, so check the exit code of
   `cosyte redact` before you use the copy. To choose a policy yourself, call `@cosyte/deid` from code,
   as the [deid-hl7 starter](./starter-deid-hl7.md) does.
@@ -71,7 +71,7 @@ What `npm start` prints, as the starter's README gives it. This section and the 
 ```text
 == The CLI: cosyte from node_modules/.bin
 $ cosyte --version
-0.1.8
+0.1.14
 exit 0
 
 == Synthetic input from @cosyte/synth
@@ -107,12 +107,13 @@ exit 0
 $ cosyte convert out/adt-a01.hl7 --to fhir > out/adt-a01.fhir.json
 cosyte: convert: warning TRANSFORM_IDENTIFIER_SYSTEM_UNRESOLVED at CX.4 → Identifier.system
 cosyte: convert: information TRANSFORM_ELEMENT_DROPPED at PID.13 → Patient.telecom
+cosyte: convert: information TRANSFORM_ELEMENT_DROPPED at PID.19 → Patient.identifier
 cosyte: convert: information TRANSFORM_ELEMENT_DROPPED at PV1.3 → Encounter.location
 cosyte: convert: information TRANSFORM_REQUIRED_ELEMENT_UNKNOWN at MSH.3 → MessageHeader.source.endpoint
 cosyte: convert: warning TRANSFORM_TIMESTAMP_NO_TIMEZONE at TS.1 → dateTime
 cosyte: convert: information TRANSFORM_ELEMENT_DROPPED at MSH.7 → Bundle.timestamp
 cosyte: convert: information TRANSFORM_SEGMENT_NOT_EMITTED at EVN[1]
-cosyte: convert: hl7 → fhir OK (7 finding(s))
+cosyte: convert: hl7 → fhir OK (8 finding(s))
 exit 0
 
 == 5. inspect: the shape of the converted Bundle
@@ -129,7 +130,7 @@ exit 0
 
 == 6. redact: a de-identified copy via @cosyte/deid (exit 1, and no copy, if it blocks a locus)
 $ cosyte redact out/adt-a01.hl7 > out/adt-a01.redacted.hl7
-cosyte: redact: delegated to @cosyte/deid 0.1.5: Safe-Harbor-transformed per the configured policy
+cosyte: redact: delegated to @cosyte/deid 0.2.15: Safe-Harbor-transformed per the configured policy
 cosyte: redact: DATES generalize MSH-7[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: DATES generalize EVN-2[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: MRN redact PID-3[0] x1 removed DEID_CATEGORY_REMOVED
@@ -167,14 +168,14 @@ The starter's code, every file of `cli-tour/` as this release holds it, except i
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/cli": "^0.1.0",
-    "@cosyte/hl7": "^0.1.0",
-    "@cosyte/synth": "^0.1.0"
+    "@cosyte/cli": "^0.1.14",
+    "@cosyte/hl7": "^0.1.17",
+    "@cosyte/synth": "^0.1.13"
   },
   "devDependencies": {
-    "@cosyte/ccda": "^0.1.0",
-    "@cosyte/fhir": "^0.1.0",
-    "@cosyte/x12": "^0.1.0"
+    "@cosyte/ccda": "^0.1.12",
+    "@cosyte/fhir": "^0.1.19",
+    "@cosyte/x12": "^0.1.19"
   }
 }
 ```

@@ -10,6 +10,8 @@ import { balanceChecks, describeClaim, readRemittance, syntheticRemittance } fro
 const run = promisify(execFile);
 const starterDir = fileURLToPath(new URL("..", import.meta.url));
 const SEED = 42;
+// What src/main.js prints for a code whose bundled list carries no description text.
+const NO_DESCRIPTION = "(no bundled description)";
 
 /** @param {string} text */
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -53,13 +55,14 @@ test("npm start prints the payment, each claim with its adjustments, and a balan
   printed(`^  trace\\s+${literal(remittance.traces[0]?.referenceId ?? "?")}`);
   for (const [index, claim] of remittance.claims.map(describeClaim).entries()) {
     printed(`^Claim ${index + 1} \\(patient control number and payer claim number present\\)$`);
-    printed(`^  status\\s+${literal(`${claim.status} ${claim.statusDescription}`)}$`);
+    const statusText = `${claim.status} ${claim.statusDescription ?? NO_DESCRIPTION}`;
+    printed(`^  status\\s+${literal(statusText)}$`);
     printed(`^  charged\\s+${literal(claim.charged ?? "?")}$`);
     printed(`^  paid\\s+${literal(claim.paid ?? "?")}$`);
     printed(`^  patient responsibility\\s+${literal(claim.patientResponsibility ?? "?")}$`);
     for (const adjustment of claim.lines.flatMap((line) => line.adjustments)) {
       const { group, reason, amount, groupName, reasonDescription } = adjustment;
-      const text = `${group} ${reason} ${amount}: ${groupName}, ${reasonDescription}`;
+      const text = `${group} ${reason} ${amount}: ${groupName}, ${reasonDescription ?? NO_DESCRIPTION}`;
       printed(`^    adjustment\\s+${literal(text)}$`);
     }
   }

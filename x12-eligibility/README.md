@@ -42,9 +42,9 @@ Subscriber: name present
 
 Benefits (EB):
   1 Active Coverage, coverage level IND, in network Y
-    service types  98 Professional (Physician) Visit - Office; 35 Dental Care
+    service types  98 (no bundled description); 35 (no bundled description)
     amount         717.00
-    percent        80
+    percent        .8
 
 Coverage status: 1 Active Coverage
 Cost sharing (co-insurance, co-payment, deductible, out of pocket): none stated
@@ -56,7 +56,7 @@ The 270 inquiry this 271 answers, built with build270 (@cosyte/synth writes no 2
   to               PLACEHOLDER BENEFIT ADMIN, ID qualifier PI
   from             MOCK CARE ASSOCIATES, ID qualifier XX
   about            a person, name not printed, ID qualifier MI
-  asks for         30 Health Benefit Plan Coverage
+  asks for         30 (no bundled description)
   trace            TRN-02 present, originator 9SYNTHETIC (TRN-03)
   The 271 echoes this trace, so it answers this 270.
 
@@ -108,8 +108,9 @@ on synthetic data.
 3. `get271Eligibility(interchange.delimiters, transaction)` returns the typed 271: each subscriber
    with its payer, provider, name, member ID, `REF`, `DTP`, and `TRN` rows, and its `EB` benefit
    lines, plus `aaaConditions`, one for each `AAA` segment in which the payer says it could not
-   process the inquiry. Amounts and percents are `X12Decimal`, never a float, and each service type
-   code comes with its description from the snapshot the package bundles.
+   process the inquiry. Amounts and percents are `X12Decimal`, never a float. Each service type code
+   comes with a `description`, which reads `undefined` because the package bundles the code list
+   without its description text, so the starter prints `(no bundled description)`.
 4. `describeSubscriber` in `src/eligibility.js` turns that into the facts a front desk asks for. It
    labels the seven `EB-01` benefit types it knows (active coverage, inactive, co-insurance,
    co-payment, deductible, out of pocket, non-covered) and prints any other code as sent. Coverage
@@ -140,11 +141,7 @@ The code is in [`src/eligibility.js`](src/eligibility.js) and [`src/main.js`](sr
   raises an `X12_271_AAA_UNKNOWN_CODE` warning.
 - The synthetic 271 carries one benefit line: active coverage with an amount and a percent. It has
   no co-payment, co-insurance, deductible, or out-of-pocket line, so the cost-sharing path runs only
-  in the test. On the 0.1 line of `@cosyte/synth`, its `EB-08` percent is a whole number (80, 90, or
-  100), where the 271 guide defines a decimal fraction (0.8 for 80 percent): read it as a
-  placeholder. It also has no `BHT` segment after `ST`, which the 271 guide requires: `build271` in
-  `@cosyte/x12` on the 0.1 line, which synth builds through, writes none, and `get271Eligibility`
-  reads the 271 without a warning. The 270 has one, because `build270` writes it.
+  in the test.
 - The labels cover seven `EB-01` codes, two `DTP-01` qualifiers (`307`, `291`), and two `REF-01`
   qualifiers (`6P`, `18`). Coverage level, network, time period, and any other code print as sent.
   Dependents (Loop 2000D) are on `subscriber.dependents` and are not printed.

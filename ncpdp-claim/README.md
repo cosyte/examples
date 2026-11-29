@@ -33,7 +33,7 @@ Claim: synthetic B1 from @cosyte/synth (seed 1), Pricing segment added
   Pharmacy                    3212672670 (ID qualifier 01)
   Prescription                number sent, fill 4
   Product/service ID          00000070707 (qualifier 03)
-  Quantity dispensed          31 on the wire, 0.031 decoded
+  Quantity dispensed          31000 on the wire, 31.000 decoded
   Days supply                 60
   Pricing submitted           wire  amount
     Ingredient cost (D9)      456G   45.67
@@ -60,7 +60,7 @@ Response: synthetic paid answer written by src/claim.js
 
 Each amount prints beside its wire form. An NCPDP amount carries two implied decimal places and signs
 its last character, so `456G` is 45.67 and `100{` is 10.00. Quantity Dispensed carries three implied
-decimal places, which is why this claim's `31` reads as 0.031: see [Limits](#limits). The response
+decimal places, so this claim's `31000` is 31.000 units. The response
 prints its segments and the number of lines its wire text takes with the control characters named
 (`visibleWire` in `src/claim.js`: `<GS>` opens the transaction, `<RS>` each segment, `<FS>` each
 field), and whether the prescription number it echoes matches the claim's.
@@ -92,7 +92,7 @@ on synthetic data.
 - `deidentifyTelecom` from `@cosyte/deid` de-identifies each one. The output parses and round-trips
   with the same segments; no patient field (`C4`, `CA`, `CB`, `CM`, `CQ`, `CY`) or cardholder ID
   (`C2`) value is left in any field, the manifest, or the residual list; the birth date keeps its
-  year.
+  year, or is emptied when that year shows an age over 89.
 - The full suite runs the same checks over 250 seeds of each request.
 
 ## How it works
@@ -126,9 +126,6 @@ The code is in [`src/claim.js`](src/claim.js) and [`src/main.js`](src/main.js).
 
 ## Limits
 
-- On the 0.1 line, `@cosyte/synth` writes Quantity Dispensed as a whole number of units (`31`),
-  without the three implied decimal places the field carries, so it reads as 0.031. A claim for 31
-  units carries `31000`. We print what the wire says rather than correct it.
 - `@cosyte/ncpdp` reads each group-separated block of a transmission as its own transaction, and the
   views (`claim`, `adjudication`) read the first. The response here puts all of its segments after one
   group separator. Segments placed before it, such as a Response Message (20) or Response Insurance
