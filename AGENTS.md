@@ -35,9 +35,9 @@ worked around in the test.
 
 Run these from the repository root, in this order, before you push:
 
-1. The shared gates, at the version the workflows pin:
-   `npx -y @cosyte/script-utils@0.1.4 no-emdash`, then the same with `claude-card` in place of
-   `no-emdash`.
+1. The shared gates, at the one version the workflows pin:
+   `npx -y @cosyte/script-utils@0.1.16 no-emdash`, then the same with `phi-scan`, then `phi-scan`
+   again with every tracked Markdown file named (`git ls-files -- '*.md'`), then `claude-card`.
 2. In every starter, `npm ci`, then `npm test`, and `npm run test:full` in each starter the change
    touches. CI lists the starters this way:
    `git ls-files -- '*/package.json' | awk -F/ 'NF == 2 { print $1 }'`

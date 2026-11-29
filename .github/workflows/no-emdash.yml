@@ -7,9 +7,14 @@ name: Em-dash gate
 #
 # THE GATE IS NOT IN THIS REPOSITORY. It is the one implementation every Cosyte repository runs, the
 # `no-emdash` command of `@cosyte/script-utils`, run through npx at the exact version below, since
-# this repository has no root package.json. Moving to a new version means changing SCRIPT_UTILS here
-# and in `claude-card.yml` together. A path the scan should leave out would go in
+# this repository has no root package.json. Every workflow here runs `@cosyte/script-utils` at that
+# one version: moving to a new one means changing SCRIPT_UTILS here and in `claude-card.yml`,
+# `docs.yml` and `release.yml` together. A path the scan should leave out would go in
 # `scripts/check-no-emdash.exclude`; none does today.
+#
+# The same job runs the shared PHI scan (`phi-scan`), which reads `scripts/phi-allow-list.txt`. Its
+# sweep of the tree leaves Markdown out, so a second run names every tracked Markdown file: the
+# READMEs and the docs pages are where a pasted message fragment would land.
 #
 # WHY A SEPARATE WORKFLOW, and not a job in `starters.yml`:
 #
@@ -47,7 +52,7 @@ permissions:
   contents: read
 
 env:
-  SCRIPT_UTILS: "@cosyte/script-utils@0.1.4"
+  SCRIPT_UTILS: "@cosyte/script-utils@0.1.16"
 
 jobs:
   no-emdash:
@@ -64,6 +69,18 @@ jobs:
 
       - name: Check tracked files and their names
         run: npx -y "$SCRIPT_UTILS" no-emdash
+
+      - name: PHI scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx -y "$SCRIPT_UTILS" phi-scan
+          mapfile -t markdown < <(git ls-files -- '*.md')
+          if [ "${#markdown[@]}" -eq 0 ]; then
+            echo "::error::no tracked Markdown file found"
+            exit 1
+          fi
+          npx -y "$SCRIPT_UTILS" phi-scan "${markdown[@]}"
 
   no-emdash-messages:
     # Pull requests only: on a push to main the message is already written, and this job exists

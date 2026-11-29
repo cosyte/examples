@@ -3,7 +3,8 @@ name: CLAUDE.md card
 # Checks the CLAUDE.md card against the card spec (documentation/claude-card.md in cosyte/config:
 # Gate, Hazard and Rules, within its line, width and byte limits). The checker is a command of
 # `@cosyte/script-utils`, run through npx at the exact version below, so nothing here restates a rule
-# it holds. Moving to a new version means changing SCRIPT_UTILS here and in `no-emdash.yml` together.
+# it holds. Moving to a new version means changing SCRIPT_UTILS here and in `no-emdash.yml`,
+# `docs.yml` and `release.yml` together.
 
 on:
   push:
@@ -19,7 +20,7 @@ permissions:
   contents: read
 
 env:
-  SCRIPT_UTILS: "@cosyte/script-utils@0.1.4"
+  SCRIPT_UTILS: "@cosyte/script-utils@0.1.16"
 
 jobs:
   claude-card:
