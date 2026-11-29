@@ -16,7 +16,7 @@ name: Em-dash gate
 #   The deciding factor is the trigger. The messages job below needs the `edited` activity
 #   type, which is not a default: without it, a title or body edited after the last push is
 #   never re-checked, and since this repo squash-merges, the PR title and body ARE the commit
-#   message that lands on main. Re-running every starter on both Node lines each time someone
+#   message that lands on main. Re-running every starter on every Node line each time someone
 #   fixes a typo in a PR description would be a large cost for no extra safety.
 #
 #   Both jobs live here rather than in two workflows: the file scan is a checkout, one small

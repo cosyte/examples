@@ -3,7 +3,7 @@ name: Starters
 # Every starter is a folder at the repository root with its own package.json and package-lock.json.
 # The discover job lists them from the tracked files, so a new starter is tested from the pull request
 # that adds it, with no edit here. Each one installs from its lockfile and runs its own `npm test`,
-# which runs the starter and asserts its key output, on both Node lines the libraries support.
+# which runs the starter and asserts its key output, on every Node line the libraries support.
 #
 # `All starters` is the single check that stands for the whole matrix: it fails unless discovery and
 # every matrix job succeeded, so the set of required checks does not change as starters are added.
@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       matrix:
         starter: ${{ fromJSON(needs.discover.outputs.starters) }}
-        node: ["22", "24"]
+        node: ["22", "24", "26"]
     defaults:
       run:
         working-directory: ${{ matrix.starter }}

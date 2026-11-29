@@ -47,7 +47,7 @@ own key output in its tests, so you can clone one and build on it.
 ## Status
 
 Ten starters, listed below. Each sets its `@cosyte/*` versions in its own `package.json` and commits
-its `package-lock.json`, and CI runs every one of them on Node 22 and 24. This repository ships no
+its `package-lock.json`, and CI runs every one of them on Node 22, 24, and 26. This repository ships no
 package: there is no root `package.json`, no changeset, and no `CHANGELOG.md`. A version tag releases
 the starters' pages for [docs.cosyte.com](https://docs.cosyte.com/examples/?utm_source=github&utm_medium=readme&utm_campaign=evergreen&utm_content=examples).
 
@@ -117,12 +117,12 @@ a page no longer matches its starter.
 ## Versions and CI
 
 Each starter sets its `@cosyte/*` versions in its own `package.json` and commits its
-`package-lock.json`. CI installs every starter from its lockfile and runs `npm test` on Node 22 and
-24, on every pull request and every push to `main`; `npm test` includes each starter's fast
+`package-lock.json`. CI installs every starter from its lockfile and runs `npm test` on Node 22, 24,
+and 26, on every pull request and every push to `main`; `npm test` includes each starter's fast
 integration tests, which chain the libraries through their public APIs. The full integration suite,
 `npm run test:full` in every starter with its seed sweeps, runs nightly on `main`, and a library's
 release can run it against the package it is about to publish. Changes reach `main` only through pull requests
-that pass `All starters` (every starter on both Node lines) and `no-emdash`.
+that pass `All starters` (every starter on every Node line) and `no-emdash`.
 
 ---
 

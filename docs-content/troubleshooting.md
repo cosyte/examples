@@ -10,7 +10,7 @@ description: "What to do when a starter will not install or run: the Node versio
 ## `npm ci` warns about the engine, or the starter fails with a syntax error
 
 The starters need Node.js 22 or later; each `package.json` says so in `engines`. Check with
-`node --version`, and move to Node 22 or 24, the two lines CI tests.
+`node --version`, and move to Node 22, 24, or 26, the three lines CI tests.
 
 ## `npm ci` says the lockfile is out of sync
 
