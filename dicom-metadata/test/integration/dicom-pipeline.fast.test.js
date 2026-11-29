@@ -33,20 +33,12 @@ test("de-identified, the header round-trips, keeps no identifying value, and get
   assert.deepEqual(checkDeid(syntheticCtHeader(), new Map(), "a new map"), first);
 });
 
-test(
-  "the De-identification Method the pass records fits the 64-character LO limit",
-  {
-    todo:
-      "@cosyte/deid 0.1.5 writes (0012,0063) as one 113-character Value, and @cosyte/dicom reports " +
-      "DICOM_DEIDENT_METHOD_VALUE_OVER_LENGTH",
-  },
-  () => {
-    const { dataset, warnings } = deidentifyDicom(parseDicom(syntheticCtHeader()));
-    assert.deepEqual(
-      warnings.map((warning) => warning.code).filter((code) => code === "DICOM_DEIDENT_METHOD_VALUE_OVER_LENGTH"),
-      [],
-    );
-    const method = dataset.get("00120063")?.value;
-    assert.ok(method?.kind === "strings" && method.values.every((value) => value.length <= 64));
-  },
-);
+test("the De-identification Method the pass records fits the 64-character LO limit", () => {
+  const { dataset, warnings } = deidentifyDicom(parseDicom(syntheticCtHeader()));
+  assert.deepEqual(
+    warnings.map((warning) => warning.code).filter((code) => code === "DICOM_DEIDENT_METHOD_VALUE_OVER_LENGTH"),
+    [],
+  );
+  const method = dataset.get("00120063")?.value;
+  assert.ok(method?.kind === "strings" && method.values.every((value) => value.length <= 64));
+});

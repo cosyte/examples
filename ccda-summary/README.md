@@ -80,7 +80,8 @@ on synthetic data.
   `test/integration/support.js`).
 - `deidentifyCcda` from `@cosyte/deid` de-identifies each document. The output parses as the same
   document type with the same problem, medication, and allergy codes; the MRN, the name, and the
-  birth date are gone from it, the manifest, and the residual list; the birth time keeps its year.
+  birth date are gone from it, the manifest, and the residual list; the birth time keeps its year,
+  or is masked (`nullFlavor="MSK"`) when that year shows an age over 89.
   The pass blocks the section narratives, which breaks the entries' references into them, so
   `NARRATIVE_REFERENCE_BROKEN` is the one new warning the output may read back with.
 - The full suite runs the same checks over 150 seeds of each document type.

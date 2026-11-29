@@ -24,7 +24,7 @@ Node 22 or later, and bash. `npm start` runs `bash tour.sh`; after `npm install`
 ```text
 == The CLI: cosyte from node_modules/.bin
 $ cosyte --version
-0.1.8
+0.1.14
 exit 0
 
 == Synthetic input from @cosyte/synth
@@ -60,12 +60,13 @@ exit 0
 $ cosyte convert out/adt-a01.hl7 --to fhir > out/adt-a01.fhir.json
 cosyte: convert: warning TRANSFORM_IDENTIFIER_SYSTEM_UNRESOLVED at CX.4 → Identifier.system
 cosyte: convert: information TRANSFORM_ELEMENT_DROPPED at PID.13 → Patient.telecom
+cosyte: convert: information TRANSFORM_ELEMENT_DROPPED at PID.19 → Patient.identifier
 cosyte: convert: information TRANSFORM_ELEMENT_DROPPED at PV1.3 → Encounter.location
 cosyte: convert: information TRANSFORM_REQUIRED_ELEMENT_UNKNOWN at MSH.3 → MessageHeader.source.endpoint
 cosyte: convert: warning TRANSFORM_TIMESTAMP_NO_TIMEZONE at TS.1 → dateTime
 cosyte: convert: information TRANSFORM_ELEMENT_DROPPED at MSH.7 → Bundle.timestamp
 cosyte: convert: information TRANSFORM_SEGMENT_NOT_EMITTED at EVN[1]
-cosyte: convert: hl7 → fhir OK (7 finding(s))
+cosyte: convert: hl7 → fhir OK (8 finding(s))
 exit 0
 
 == 5. inspect: the shape of the converted Bundle
@@ -82,7 +83,7 @@ exit 0
 
 == 6. redact: a de-identified copy via @cosyte/deid (exit 1, and no copy, if it blocks a locus)
 $ cosyte redact out/adt-a01.hl7 > out/adt-a01.redacted.hl7
-cosyte: redact: delegated to @cosyte/deid 0.1.5: Safe-Harbor-transformed per the configured policy
+cosyte: redact: delegated to @cosyte/deid 0.2.15: Safe-Harbor-transformed per the configured policy
 cosyte: redact: DATES generalize MSH-7[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: DATES generalize EVN-2[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: MRN redact PID-3[0] x1 removed DEID_CATEGORY_REMOVED
@@ -129,8 +130,10 @@ helpers in `test/integration/support.js` are fully covered. They call the librar
 on synthetic data.
 
 - `cosyte convert` turns a synthetic ADT^A01 into a Bundle, and the Bundle is piped into
-  `cosyte validate -` and `cosyte redact -`, each a child process: it is valid, the redacted Bundle
-  parses with `@cosyte/fhir` and carries no PID value, and no stream carries one.
+  `cosyte validate -` and `cosyte redact -`, each a child process: it is valid, and `redact` refuses
+  it whole (exit 1, nothing on stdout) because `@cosyte/deid` blocks one locus, the data-absent-reason
+  extension `@cosyte/transform` writes on the `MessageHeader`'s missing `source.endpoint`. No stream
+  carries a PID value.
 - For HL7 v2, X12 835, 837P and 271, C-CDA, ASTM, FHIR, and NCPDP SCRIPT (with `--format ncpdp`,
   since the CLI does not detect it), `cosyte validate` exits 0 and `cosyte fmt` writes the input back
   unchanged.
@@ -139,11 +142,11 @@ on synthetic data.
   not cover, it exits 69.
 - `cosyte map-codes` translates a local code to LOINC through a hand-written ConceptMap, and exits 1
   with `TERM_TRANSLATE_UNMAPPED` on a code the map does not carry.
-- One test is marked todo: the CLI reads NCPDP as SCRIPT only, so a Telecom claim does not validate.
-- The full suite pipes `convert`, `validate -` and `redact -` over 12 seeds of each HL7 v2 kind. On
-  the synthetic ORU^R01 and SIU^S12, `convert` exits 1 because the transform withholds a resource
-  it cannot emit valid, and writes the Bundle all the same. It also runs `validate` and `fmt` over 12
-  seeds of every format.
+- An NCPDP Telecom B1 claim validates with `cosyte validate --format ncpdp`.
+- The full suite pipes `convert`, `validate -` and `redact -` over 12 seeds of each HL7 v2 kind, and
+  `redact` refuses every Bundle over that same one locus. On the synthetic ORU^R01 and SIU^S12,
+  `convert` exits 1 because the transform withholds a resource it cannot emit valid, and writes the
+  Bundle all the same. It also runs `validate` and `fmt` over 12 seeds of every format.
 
 ## How it works
 
@@ -159,10 +162,10 @@ on synthetic data.
    prints it on stderr.
 6. `cosyte convert --to fhir` passes the parsed message to `@cosyte/transform` and prints the FHIR
    R4 message Bundle on stdout. Its findings go to stderr as a severity, a code, and a locator (an
-   HL7 position and the FHIR path it maps to), never a field value. Here it reports seven: among
-   them, the phone number in `PID-13` and the location in `PV1-3` are dropped, a timestamp has no
-   time zone, and the `EVN` segment reaches no resource in the Bundle. An error-severity finding
-   would make it exit `1`.
+   HL7 position and the FHIR path it maps to), never a field value. Here it reports eight: among
+   them, the phone number in `PID-13`, the SSN in `PID-19`, and the location in `PV1-3` are dropped,
+   a timestamp has no time zone, and the `EVN` segment reaches no resource in the Bundle. An
+   error-severity finding would make it exit `1`.
 7. `cosyte inspect` on the Bundle detects FHIR and prints the Bundle's type and its entries.
 8. `cosyte redact` hands the message whole to `@cosyte/deid` and prints the de-identified copy on
    stdout. The tour saves it to `out/adt-a01.redacted.hl7` and prints its segment names. stderr carries
@@ -181,7 +184,7 @@ a step fails. The code is in [`tour.sh`](tour.sh) and [`src/make-fixtures.js`](s
 
 ## Limits
 
-- `redact` refuses rather than under-redacts. On the 0.1 line, the default policy of `@cosyte/deid`
+- `redact` refuses rather than under-redacts. On the 0.2 line, the default policy of `@cosyte/deid`
   blocks a visit number (`PV1-19`) and a placer or filler order number (`ORC-2`/`ORC-3`,
   `OBR-2`/`OBR-3`) instead of removing it, and then `cosyte redact` prints nothing on stdout, names
   the blocked locus on stderr (`DEID_LOCUS_BLOCKED`), and exits `1` (`CLI_DEID_INCOMPLETE`). The
@@ -195,7 +198,7 @@ a step fails. The code is in [`tour.sh`](tour.sh) and [`src/make-fixtures.js`](s
   Bundle on stdout carry the patient's values, because that output is the data you asked for.
 - `validate` calls an HL7 v2 message valid when it parses; parser warnings are shown but do not fail
   it. It is not a conformance check against a profile.
-- On the 0.1 line, the `@cosyte/transform` that `@cosyte/cli` installs has no converter for phone
+- On the 0.2 line, the `@cosyte/transform` that `@cosyte/cli` installs has no converter for phone
   numbers, so the Bundle's `Patient` has no `telecom`. The drop is reported as a finding.
 
 ## Synthetic data

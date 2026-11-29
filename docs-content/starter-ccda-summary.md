@@ -110,12 +110,12 @@ The starter's code, every file of `ccda-summary/` as this release holds it, exce
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/ccda": "^0.1.0",
-    "@cosyte/synth": "^0.1.0"
+    "@cosyte/ccda": "^0.1.12",
+    "@cosyte/synth": "^0.1.13"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.1.0",
-    "@cosyte/terminology": "^0.1.0"
+    "@cosyte/deid": "^0.2.15",
+    "@cosyte/terminology": "^0.1.9"
   }
 }
 ```

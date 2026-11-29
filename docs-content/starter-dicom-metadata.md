@@ -62,8 +62,6 @@ ascending tag order.
   before a pixel-capable review.
 - `@cosyte/dicom` has no public API for building a new object, so `src/part10.js` writes the
   synthetic file's bytes itself.
-- On the 0.1 line of `@cosyte/deid`, the De-identification Method text is longer than an `LO` value
-  allows, so `@cosyte/dicom` reports `DICOM_DEIDENT_METHOD_VALUE_OVER_LENGTH`.
 
 ## Expected output
 
@@ -84,7 +82,7 @@ Synthetic CT header (804 bytes of DICOM Part 10, built in memory):
   Series instance UID  present
   SOP instance UID     present
 
-De-identified header (962 bytes, read back from the written file):
+De-identified header (958 bytes, read back from the written file):
   (0008,0016) SOPClassUID                              1.2.840.10008.5.1.4.1.1.2
   (0008,0018) SOPInstanceUID                           (64 characters)
   (0008,0020) StudyDate                                (empty)
@@ -97,7 +95,7 @@ De-identified header (962 bytes, read back from the written file):
   (0010,0030) PatientBirthDate                         (empty)
   (0010,0040) PatientSex                               (empty)
   (0012,0062) PatientIdentityRemoved                   YES
-  (0012,0063) DeidentificationMethod                   (113 characters)
+  (0012,0063) DeidentificationMethod                   (109 characters)
   (0012,0064) DeidentificationMethodCodeSequence       (sequence, 1 item)
   (0020,000D) StudyInstanceUID                         (64 characters)
   (0020,000E) SeriesInstanceUID                        (64 characters)
@@ -124,7 +122,7 @@ Manifest (value-free: locus, category, transform, disposition, code):
   (0020,000e) Series Instance UID        OTHER_UNIQUE_ID pseudonymize transformed DEID_CATEGORY_PSEUDONYMIZED
   (0020,0010) Study ID                   OTHER_UNIQUE_ID redact       removed     DEID_CATEGORY_REMOVED
 
-Warnings from the de-identification pass: DICOM_DEIDENT_METHOD_VALUE_OVER_LENGTH
+Warnings from the de-identification pass: none
 Burned-in annotation hazard: no
 UIDs remapped: 3 (the map links output to source: keep it private)
 
@@ -156,8 +154,8 @@ The starter's code, every file of `dicom-metadata/` as this release holds it, ex
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/deid": "^0.1.0",
-    "@cosyte/dicom": "^0.1.0"
+    "@cosyte/deid": "^0.2.15",
+    "@cosyte/dicom": "^0.1.17"
   }
 }
 ```

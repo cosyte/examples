@@ -124,9 +124,9 @@ The starter's code, every file of `hl7-mllp-listener/` as this release holds it,
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/hl7": "^0.1.0",
-    "@cosyte/mllp": "^0.1.0",
-    "@cosyte/synth": "^0.1.0"
+    "@cosyte/hl7": "^0.1.17",
+    "@cosyte/mllp": "^0.1.16",
+    "@cosyte/synth": "^0.1.13"
   }
 }
 ```

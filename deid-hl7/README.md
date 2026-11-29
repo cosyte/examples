@@ -45,10 +45,10 @@ Manifest (value-free: locus, category, transform, disposition, code):
   PID-13       PHONE        redact       removed      DEID_CATEGORY_REMOVED
   PID-19       SSN          redact       removed      DEID_CATEGORY_REMOVED
 
-Unexamined residuals (value-free: 19 positions passed through without a rule):
+Unexamined residuals (value-free: 20 positions passed through without a rule):
   MSH-1 MSH-2 MSH-3 MSH-4 MSH-5 MSH-6 MSH-9.1 MSH-9.2 MSH-10 MSH-11 MSH-12
   EVN-1
-  PID-1 PID-8
+  PID-1 PID-3.4 PID-8
   PV1-1 PV1-2 PV1-3.1 PV1-3.2 PV1-3.3
 
 Input identifiers checked: 7
@@ -91,7 +91,8 @@ on synthetic data.
   to itself with the same segments and the same `MSH-10`, and no PID identifier or order number
   (`ORC-2`, `ORC-3`, `OBR-2`, `OBR-3`) is left in it, in the manifest, or in the residual list.
 - The policy blocks the placer and filler order numbers. Each blocked field is empty in the output.
-- `MSH-7` and `PID-7` keep only their year.
+- `MSH-7` and `PID-7` keep only their year, and `PID-7` is emptied when its year shows an age over
+  89.
 - The full suite runs the same checks over 250 seeds of every kind.
 
 ## How it works

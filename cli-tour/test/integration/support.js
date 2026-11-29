@@ -103,6 +103,28 @@ export function cli(args, input) {
 }
 
 /**
+ * The one locus `@cosyte/deid` blocks in every Bundle `cosyte convert` writes from the synthetic
+ * messages: the data-absent-reason extension `@cosyte/transform` puts on the `MessageHeader`'s
+ * missing `source.endpoint`, since the FHIR pass writes no extension on a primitive value.
+ */
+export const CONVERTED_BUNDLE_BLOCKED_LOCI = Object.freeze(["Bundle.entry[0].resource.source._endpoint.extension[0]"]);
+
+/**
+ * Assert that `cosyte redact` refused a converted Bundle whole: exit 1, nothing on stdout, and the
+ * manifest on stderr naming exactly the expected blocked locus.
+ *
+ * @param {{ code: number | null, stdout: string, stderr: string }} result
+ * @param {string} label
+ */
+export function assertConvertedBundleRefused(result, label) {
+  assert.equal(result.code, 1, `${label}: redact exited ${result.code}`);
+  assert.equal(result.stdout, "", `${label}: a partial de-identification was written`);
+  assert.match(result.stderr, /^cosyte: CLI_DEID_INCOMPLETE: /m, `${label}: redact did not say why it refused`);
+  const blocked = [...result.stderr.matchAll(/ block (\S+) x\d+ blocked DEID_LOCUS_BLOCKED$/gm)].map((match) => match[1]);
+  assert.deepEqual(blocked, CONVERTED_BUNDLE_BLOCKED_LOCI, `${label}: redact blocked another locus`);
+}
+
+/**
  * Assert that no value in `values` occurs in `text`. The failure message names where and which
  * position in the list, never the value, so a failing run prints no identifier.
  *

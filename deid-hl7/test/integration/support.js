@@ -56,8 +56,8 @@ export const ORDER_NUMBERS = Object.freeze(["ORC.2", "ORC.3", "OBR.2", "OBR.3"])
 /**
  * De-identify one message under the Safe Harbor policy and assert what the pass promises: the output
  * parses back with the same segments, no PID identifier or order number survives in it, in the
- * manifest or in the residual list, every blocked locus is left empty, and the message and birth
- * dates keep only their year.
+ * manifest or in the residual list, every blocked locus is left empty, the message date keeps only
+ * its year, and the birth date keeps only its year, or is emptied when that year shows an age over 89.
  *
  * @param {string} wire
  * @param {string} label
@@ -89,7 +89,13 @@ export function checkDeid(wire, label) {
   assertAbsent(JSON.stringify(manifest), values, `${label}: the manifest`);
   assertAbsent(JSON.stringify(residuals), values, `${label}: the residual list`);
 
-  for (const path of ["MSH.7", "PID.7"]) {
-    assert.equal(reparsed.get(path), String(input.get(path)).slice(0, 4), `${label}: ${path} keeps more than its year`);
+  assert.equal(reparsed.get("MSH.7"), String(input.get("MSH.7")).slice(0, 4), `${label}: MSH.7 keeps more than its year`);
+  // A birth year that shows an age over 89 is removed, not kept: the policy measures the age by year
+  // alone, against the UTC year the pass runs in.
+  const birthYear = String(input.get("PID.7")).slice(0, 4);
+  if (new Date().getUTCFullYear() - Number(birthYear) >= 90) {
+    assert.equal(reparsed.get("PID.7") ?? "", "", `${label}: PID.7 keeps a birth year that shows an age over 89`);
+  } else {
+    assert.equal(reparsed.get("PID.7"), birthYear, `${label}: PID.7 keeps more than its year`);
   }
 }

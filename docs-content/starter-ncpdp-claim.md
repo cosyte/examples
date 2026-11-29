@@ -57,9 +57,6 @@ every reject code in wire order, even when its status field says paid.
 
 ## Before you build on it
 
-- On the 0.1 line, `@cosyte/synth` writes Quantity Dispensed as a whole number of units, without the
-  three implied decimal places the field carries, so `31` reads as 0.031. We print what the wire
-  says rather than correct it.
 - `@cosyte/synth` generates Telecom requests only, so the starter writes the payer's response itself
   in `src/claim.js`.
 - `@cosyte/ncpdp` reads each group-separated block of a transmission as its own transaction, and the
@@ -78,7 +75,7 @@ Claim: synthetic B1 from @cosyte/synth (seed 1), Pricing segment added
   Pharmacy                    3212672670 (ID qualifier 01)
   Prescription                number sent, fill 4
   Product/service ID          00000070707 (qualifier 03)
-  Quantity dispensed          31 on the wire, 0.031 decoded
+  Quantity dispensed          31000 on the wire, 31.000 decoded
   Days supply                 60
   Pricing submitted           wire  amount
     Ingredient cost (D9)      456G   45.67
@@ -126,11 +123,11 @@ The starter's code, every file of `ncpdp-claim/` as this release holds it, excep
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/ncpdp": "^0.1.0",
-    "@cosyte/synth": "^0.1.0"
+    "@cosyte/ncpdp": "^0.1.9",
+    "@cosyte/synth": "^0.1.13"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.1.0"
+    "@cosyte/deid": "^0.2.15"
   }
 }
 ```
