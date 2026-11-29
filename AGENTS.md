@@ -49,7 +49,7 @@ Run these from the repository root, in this order, before you push:
    (it rewrites the generated parts of the starter pages; commit what it wrote), then
    `node scripts/docs-content.mjs --check` and `node --test scripts/*.test.mjs`.
 
-CI runs every starter on Node 22 and 24.
+CI runs every starter on Node 22, 24, and 26.
 
 ## Rules
 

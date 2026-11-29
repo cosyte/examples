@@ -13,11 +13,11 @@ version every workflow pins; keep no gate script here. On a pull request `no-emd
 the title, the body, and the commit messages (the `--stdin` mode), since a squash merge makes them
 the commit on `main`, and editing the title or body runs it again. That job must never block a
 merge: a Dependabot body quotes upstream release notes, dashes and all.
-Steps 2 and 3 are `starters.yml`: every starter on Node 22 and 24, and `All starters` is the one
-check that stands for the whole matrix, so a new starter folder is tested with no workflow edit.
+Steps 2 and 3 are `starters.yml`: every starter on Node 22, 24, and 26, and `All starters` is the
+one check that stands for the whole matrix, so a new starter folder is tested with no workflow edit.
 `starters.yml` also runs nightly on `main`, from the lockfiles. Since `npm test` includes each
 starter's fast integration tests, `All starters` is the fast slice's check. `integration.yml` runs
-the full suite (`npm run test:full`, every starter on Node 22 and 24, one `Integration (full)`
+the full suite (`npm run test:full`, every starter on Node 22, 24, and 26, one `Integration (full)`
 check) nightly on `main`, on a pull request that changes an integration test, and through
 `workflow_call`:
 given `package` and `artifact`, each starter that locks that package installs the artifact's tarball

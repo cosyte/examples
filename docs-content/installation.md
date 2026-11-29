@@ -12,7 +12,7 @@ you install the one you want to run.
 
 ## What you need
 
-- **Node.js 22 or later**, with the npm it ships. CI runs every starter on Node 22 and 24.
+- **Node.js 22 or later**, with the npm it ships. CI runs every starter on Node 22, 24, and 26.
 - **git**, to clone the repository.
 - **bash**, for the `cli-tour` starter only: its `npm start` runs `bash tour.sh`.
 

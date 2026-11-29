@@ -2,7 +2,7 @@
 id: testing-and-quality
 title: Testing and quality
 sidebar_label: Testing and quality
-description: "How the starters are tested: every starter on Node 22 and 24 on every pull request, the full integration suite nightly, and what none of it can catch."
+description: "How the starters are tested: every starter on Node 22, 24, and 26 on every pull request, the full integration suite nightly, and what none of it can catch."
 ---
 
 # Testing and quality
@@ -13,13 +13,13 @@ starter's lockfile names.
 
 ## What we check
 
-- **Every starter, on every pull request and every push to `main`**, on Node 22 and 24: `npm ci`,
-  then `npm test`, which runs the starter, asserts its key output, and runs its fast integration
-  tests. One check, `All starters`, stands for the whole matrix, and a new starter is tested from the
-  pull request that adds it. The same run repeats nightly on `main`.
-- **The full integration suite**, `npm run test:full` in every starter on Node 22 and 24, nightly
-  on `main` and on a pull request that changes an integration test. It adds the seed sweeps and
-  fails unless each starter's test helpers are fully covered. See
+- **Every starter, on every pull request and every push to `main`**, on Node 22, 24, and 26:
+  `npm ci`, then `npm test`, which runs the starter, asserts its key output, and runs its fast
+  integration tests. One check, `All starters`, stands for the whole matrix, and a new starter is
+  tested from the pull request that adds it. The same run repeats nightly on `main`.
+- **The full integration suite**, `npm run test:full` in every starter on Node 22, 24, and 26,
+  nightly on `main` and on a pull request that changes an integration test. It adds the seed sweeps
+  and fails unless each starter's test helpers are fully covered. See
   [Run the full tests](./run-the-full-tests.md).
 - **A library's release, before it publishes.** The full suite can be called with a library's
   package built for release: every starter that uses that library installs the new build in its
