@@ -1,7 +1,7 @@
 name: Em-dash gate
 
-# The brand rule (knowledgebase 06-brand/voice-and-tone.md) bans the em dash (U+2014) and the en dash
-# (U+2013) across every Cosyte surface, and names commit messages explicitly. The `no-emdash` job
+# We use no em dash (U+2014) and no en dash (U+2013) anywhere we write, commit messages included,
+# and this workflow holds the repository to that. The `no-emdash` job
 # scans every tracked file and its name and, on a pull request, `no-emdash-messages` scans the
 # title, the body and the commit messages. The starters themselves are tested by `starters.yml`.
 #
