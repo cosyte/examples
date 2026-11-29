@@ -49,7 +49,7 @@ own key output in its tests, so you can clone one and build on it.
 Ten starters, listed below. Each sets its `@cosyte/*` versions in its own `package.json` and commits
 its `package-lock.json`, and CI runs every one of them on Node 22 and 24. This repository ships no
 package: there is no root `package.json`, no changeset, and no `CHANGELOG.md`. A version tag releases
-the starters' pages for [docs.cosyte.com](https://docs.cosyte.com/examples/?utm_source=github&utm_medium=readme&utm_campaign=evergreen&utm_content=examples).
+the starters' pages in [`docs-content/`](https://github.com/cosyte/examples/tree/main/docs-content).
 
 ---
 
@@ -87,10 +87,11 @@ output. Each starter's README shows the expected output and walks through the co
 `npm ci` installs exactly the versions in the starter's committed `package-lock.json`. The ranges in
 its `package.json` are carets, such as `^0.1.0`, and every `@cosyte/*` library is below 1.0: below
 1.0 a breaking change can ship in a patch release, so a caret range does not protect you. When you
-take a starter into your own project, pin each library to an exact version:
+take a starter into your own project, pin each library to an exact version. `--save-exact` writes
+the version npm installs, with no caret:
 
 ```bash
-npm install --save-exact @cosyte/hl7@0.1.8
+npm install --save-exact @cosyte/hl7
 ```
 
 What a starter prints is safe to log: types, codes, counts, lengths, and positions, never a value
@@ -122,15 +123,17 @@ Each starter sets its `@cosyte/*` versions in its own `package.json` and commits
 integration tests, which chain the libraries through their public APIs. The full integration suite,
 `npm run test:full` in every starter with its seed sweeps, runs nightly on `main`, and a library's
 release can run it against the package it is about to publish. Changes reach `main` only through pull requests
-that pass `All starters` (every starter on both Node lines) and `no-emdash`.
+whose required checks pass. The branch ruleset holds the list:
+`gh api repos/cosyte/examples/rules/branches/main`.
 
 ---
 
 ## Documentation
 
-The starters are documented at
-[docs.cosyte.com/examples](https://docs.cosyte.com/examples/?utm_source=github&utm_medium=readme&utm_campaign=evergreen&utm_content=examples):
-pick one by what you want to build, then read what it shows, how to run it, and its code. The
+The starters' pages are in
+[`docs-content/`](https://github.com/cosyte/examples/tree/main/docs-content): start at
+[the overview](https://github.com/cosyte/examples/blob/main/docs-content/intro.md), pick a starter
+by what you want to build, then read what it shows, how to run it, and its code. The
 libraries themselves live in their own repositories and are documented at
 [docs.cosyte.com](https://docs.cosyte.com/?utm_source=github&utm_medium=readme&utm_campaign=evergreen&utm_content=examples).
 Each starter's own README shows its expected output and walks through its code.
