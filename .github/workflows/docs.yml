@@ -12,9 +12,8 @@ name: Docs
 #      (the example-print rule, required by cosyte-docs-content.config.json);
 #   4. the release's two archives, built as release.yml builds them, and listed. Nothing is published.
 #
-# The structure check arrived in @cosyte/script-utils 0.1.9, after the 0.1.4 that no-emdash.yml and
-# claude-card.yml pin, so SCRIPT_UTILS here is pinned on its own, at 0.1.13, the first version with the
-# example-print rule; release.yml holds the same pin. Move the two together.
+# SCRIPT_UTILS is the one version every workflow here runs: no-emdash.yml, claude-card.yml and
+# release.yml hold the same pin. Move them together.
 #
 # There is no paths filter, so the `docs` check reports on every pull request and can be required.
 # The job id is the check name GitHub reports: rename it only together with the ruleset.
@@ -34,7 +33,7 @@ permissions:
   contents: read
 
 env:
-  SCRIPT_UTILS: "@cosyte/script-utils@0.1.13"
+  SCRIPT_UTILS: "@cosyte/script-utils@0.1.16"
 
 jobs:
   docs:
