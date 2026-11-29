@@ -24,8 +24,8 @@ hand for the example. None of it is real patient data.
 | Turn HL7 v2 admits into FHIR R4 resources | [hl7-to-fhir](./starter-hl7-to-fhir.md) | transform, fhir, hl7, synth |
 | Share HL7 v2 messages with identifiers removed | [deid-hl7](./starter-deid-hl7.md) | deid, hl7, synth |
 | Do any of that from the command line, with no code | [cli-tour](./starter-cli-tour.md) | cli, hl7, synth |
-| Check a patient's insurance coverage before a visit | [x12-eligibility](./starter-x12-eligibility.md) | x12, synth |
-| Post payments from an insurer's remittance | [x12-remittance](./starter-x12-remittance.md) | x12, synth |
+| Check a patient's insurance coverage before a visit | [x12-eligibility](./starter-x12-eligibility.md) | x12, dates, synth |
+| Post payments from an insurer's remittance | [x12-remittance](./starter-x12-remittance.md) | x12, dates, synth |
 | Bill a pharmacy claim and read the payer's answer | [ncpdp-claim](./starter-ncpdp-claim.md) | ncpdp, synth |
 | Read results from a lab analyzer | [astm-lab-results](./starter-astm-lab-results.md) | astm, synth |
 | Read a clinical document, such as a continuity of care document | [ccda-summary](./starter-ccda-summary.md) | ccda, synth |

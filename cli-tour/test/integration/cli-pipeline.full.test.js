@@ -4,12 +4,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { patientIdentifiers } from "../../src/make-fixtures.js";
-import { HL7_KINDS, INPUTS, assertAbsent, assertConvertedBundleRefused, cli, seedRange, writeInput } from "./support.js";
+import { HL7_KINDS, INPUTS, assertAbsent, assertConvertedBundleRedacted, cli, seedRange, writeInput } from "./support.js";
 
 const SEEDS = seedRange(1, 12);
 
 for (const [kind, generate] of Object.entries(HL7_KINDS)) {
-  test(`${kind}, ${SEEDS.length} seeds: convert | validate - | redact -: valid, refused whole over one blocked locus, no PID value leaked`, async () => {
+  test(`${kind}, ${SEEDS.length} seeds: convert | validate - | redact -: valid, de-identified with nothing blocked, no PID value leaked`, async () => {
     for (const seed of SEEDS) {
       const wire = generate(seed);
       const identifiers = patientIdentifiers(wire);
@@ -23,7 +23,7 @@ for (const [kind, generate] of Object.entries(HL7_KINDS)) {
       const validated = await cli(["validate", "-"], converted.stdout);
       assert.equal(validated.code, 0, `${kind} seed ${seed}: validate exited ${validated.code}`);
       const redacted = await cli(["redact", "-"], converted.stdout);
-      assertConvertedBundleRefused(redacted, `${kind} seed ${seed}`);
+      assertConvertedBundleRedacted(redacted, identifiers, `${kind} seed ${seed}`);
       for (const stream of [converted.stderr, validated.stderr, redacted.stderr]) {
         assertAbsent(stream, identifiers, `${kind} seed ${seed}: the CLI's stderr`);
       }

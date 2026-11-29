@@ -21,7 +21,7 @@ export const DOCUMENT_KINDS = Object.freeze({
 
 /**
  * Code systems the synthetic documents name by OID that the @cosyte/terminology identity table does
- * not resolve on its 0.1 line: four HL7 v3 code systems and the NCI Thesaurus. Any other fails.
+ * not resolve on its 0.2 line: four HL7 v3 code systems and the NCI Thesaurus. Any other fails.
  */
 export const KNOWN_UNRESOLVED_OIDS = Object.freeze([
   "2.16.840.1.113883.5.1", // HL7 AdministrativeGender

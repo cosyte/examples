@@ -134,13 +134,13 @@ The starter's code, every file of `hl7-to-fhir/` as this release holds it, excep
   "dependencies": {
     "@cosyte/fhir": "^0.1.19",
     "@cosyte/hl7": "^0.1.17",
-    "@cosyte/synth": "^0.1.13",
+    "@cosyte/synth": "^0.1.14",
     "@cosyte/transform": "^0.2.6"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.2.15",
+    "@cosyte/deid": "^0.2.17",
     "@cosyte/mllp": "^0.1.16",
-    "@cosyte/terminology": "^0.1.9"
+    "@cosyte/terminology": "^0.2.0"
   }
 }
 ```

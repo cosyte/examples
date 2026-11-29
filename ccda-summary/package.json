@@ -15,10 +15,10 @@
   },
   "dependencies": {
     "@cosyte/ccda": "^0.1.12",
-    "@cosyte/synth": "^0.1.13"
+    "@cosyte/synth": "^0.1.14"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.2.15",
-    "@cosyte/terminology": "^0.1.9"
+    "@cosyte/deid": "^0.2.17",
+    "@cosyte/terminology": "^0.2.0"
   }
 }

@@ -7,8 +7,10 @@ import { parseDicom, serializeDicom } from "@cosyte/dicom";
 import { deidentifyHeader, identifyingValues, readMetadata } from "../../src/dicom.js";
 
 /**
- * Parse Part 10 bytes, write them back, and assert the bytes are unchanged, read with no warning, and
- * give the same metadata. Returns the parsed dataset.
+ * Parse Part 10 bytes, write them back in canonical form, and assert the bytes are unchanged, read with
+ * no warning, and give the same metadata. Returns the parsed dataset. `{ normalize: true }` re-encodes
+ * the parsed Data Set (ascending tag order, even-length values, no retired group lengths) rather than
+ * giving back what was read, so the check proves the file was already canonical.
  *
  * @param {Uint8Array} bytes
  * @param {string} label
@@ -16,7 +18,7 @@ import { deidentifyHeader, identifyingValues, readMetadata } from "../../src/dic
 export function checkRoundTrip(bytes, label) {
   const dataset = parseDicom(bytes);
   assert.deepEqual(dataset.warnings, [], `${label}: the parser warned`);
-  const written = serializeDicom(dataset);
+  const written = serializeDicom(dataset, { normalize: true });
   assert.equal(Buffer.compare(Buffer.from(written), Buffer.from(bytes)), 0, `${label}: parse then serialize changed the bytes`);
   assert.deepEqual(readMetadata(parseDicom(written)), readMetadata(dataset), `${label}: the metadata changed`);
   return dataset;

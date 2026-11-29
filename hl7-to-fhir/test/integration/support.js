@@ -20,7 +20,7 @@ import { bundleEntries, convertToFhir, MRN_SYSTEM, stringsAt } from "../../src/c
 
 /**
  * Coding systems the transform writes that the @cosyte/terminology identity table does not resolve on
- * its 0.1 line: HL7 v3 code systems published by HL7 Terminology. Any other unresolved system fails.
+ * its 0.2 line: HL7 v3 code systems published by HL7 Terminology. Any other unresolved system fails.
  */
 export const KNOWN_UNRESOLVED_SYSTEMS = Object.freeze([
   "http://terminology.hl7.org/CodeSystem/v3-ActCode",
@@ -29,12 +29,11 @@ export const KNOWN_UNRESOLVED_SYSTEMS = Object.freeze([
 ]);
 
 /**
- * The one locus @cosyte/deid blocks in a converted Bundle: the data-absent-reason extension the
- * transform writes on `MessageHeader.source._endpoint`, since `MSH-3` names no endpoint. The FHIR
- * pass does not write an extension on a primitive, and from 0.2.13 it records each one it drops with
- * a blocked row. Any other blocked locus fails.
+ * The loci @cosyte/deid blocks in a converted Bundle: none. The transform writes a data-absent-reason
+ * extension on `MessageHeader.source._endpoint`, since `MSH-3` names no endpoint, and from 0.2.16 the
+ * FHIR pass keeps an R4 data-absent-reason extension rather than blocking it. Any blocked locus fails.
  */
-export const EXPECTED_BLOCKED_LOCI = Object.freeze(["Bundle.entry[0].resource.source._endpoint.extension[0]"]);
+export const EXPECTED_BLOCKED_LOCI = Object.freeze([]);
 
 /**
  * The loci of the manifest rows that blocked a value.
@@ -213,7 +212,7 @@ export function checkMessage(wire, label) {
     `${label}: the de-identified Bundle reads back with new issues`,
   );
   assert.ok(manifest.length > 0, `${label}: de-identification acted on nothing`);
-  assert.deepEqual(blockedLoci(manifest), EXPECTED_BLOCKED_LOCI, `${label}: a locus other than the expected one was blocked`);
+  assert.deepEqual(blockedLoci(manifest), EXPECTED_BLOCKED_LOCI, `${label}: a locus was blocked`);
   assertAbsent(text, values, `${label}: the de-identified Bundle`);
   assertAbsent(JSON.stringify(manifest), values, `${label}: the manifest`);
   assertAbsent(JSON.stringify(unexaminedResiduals), values, `${label}: the residual list`);

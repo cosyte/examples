@@ -113,6 +113,14 @@ test("the coding systems the transform writes are ones @cosyte/terminology resol
   }
 });
 
+test("blockedLoci names each blocked row of a manifest and no other row", () => {
+  const manifest = [
+    { locus: "Bundle.entry[0].resource.text", disposition: "blocked" },
+    { locus: "Bundle.entry[1].resource.name[0]", disposition: "removed" },
+  ];
+  assert.deepEqual(blockedLoci(manifest), ["Bundle.entry[0].resource.text"]);
+});
+
 test("the de-identified Bundle parses back and keeps the clinical codes byte for byte", () => {
   for (const kind of ["ORU^R01", "VXU^V04", "ORM^O01"]) {
     const wire = MESSAGE_KINDS[kind](SEEDS[0]);

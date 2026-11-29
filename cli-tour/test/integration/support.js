@@ -103,25 +103,20 @@ export function cli(args, input) {
 }
 
 /**
- * The one locus `@cosyte/deid` blocks in every Bundle `cosyte convert` writes from the synthetic
- * messages: the data-absent-reason extension `@cosyte/transform` puts on the `MessageHeader`'s
- * missing `source.endpoint`, since the FHIR pass writes no extension on a primitive value.
- */
-export const CONVERTED_BUNDLE_BLOCKED_LOCI = Object.freeze(["Bundle.entry[0].resource.source._endpoint.extension[0]"]);
-
-/**
- * Assert that `cosyte redact` refused a converted Bundle whole: exit 1, nothing on stdout, and the
- * manifest on stderr naming exactly the expected blocked locus.
+ * Assert that `cosyte redact` de-identified a converted Bundle: exit 0, a Bundle on stdout that holds
+ * none of the message's patient identifiers, and a manifest on stderr with no blocked locus. The
+ * data-absent-reason extension `@cosyte/transform` puts on the `MessageHeader`'s missing
+ * `source.endpoint` is kept, not blocked, from `@cosyte/deid` 0.2.16.
  *
  * @param {{ code: number | null, stdout: string, stderr: string }} result
+ * @param {readonly string[]} identifiers
  * @param {string} label
  */
-export function assertConvertedBundleRefused(result, label) {
-  assert.equal(result.code, 1, `${label}: redact exited ${result.code}`);
-  assert.equal(result.stdout, "", `${label}: a partial de-identification was written`);
-  assert.match(result.stderr, /^cosyte: CLI_DEID_INCOMPLETE: /m, `${label}: redact did not say why it refused`);
-  const blocked = [...result.stderr.matchAll(/ block (\S+) x\d+ blocked DEID_LOCUS_BLOCKED$/gm)].map((match) => match[1]);
-  assert.deepEqual(blocked, CONVERTED_BUNDLE_BLOCKED_LOCI, `${label}: redact blocked another locus`);
+export function assertConvertedBundleRedacted(result, identifiers, label) {
+  assert.equal(result.code, 0, `${label}: redact exited ${result.code}`);
+  assert.equal(JSON.parse(result.stdout).resourceType, "Bundle", `${label}: redact wrote no Bundle`);
+  assert.match(result.stderr, /^cosyte: redact: fhir: \d+ loci acted on \(\d+ transformed, \d+ removed, 0 blocked\)$/m, `${label}: redact blocked a locus`);
+  assertAbsent(result.stdout, identifiers, `${label}: the redacted Bundle`);
 }
 
 /**

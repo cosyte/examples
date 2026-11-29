@@ -13,6 +13,7 @@ recomputes the 835's three balance equations with exact decimal arithmetic. It p
 identifies the patient: a claim is named by its position, and the 835 shows only its segment IDs.
 
 Libraries: [`@cosyte/x12`](https://docs.cosyte.com/x12/),
+[`@cosyte/dates`](https://docs.cosyte.com/dates/),
 [`@cosyte/synth`](https://docs.cosyte.com/synth/).
 
 ## What it shows
@@ -121,11 +122,12 @@ The starter's code, every file of `x12-remittance/` as this release holds it, ex
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/synth": "^0.1.13",
-    "@cosyte/x12": "^0.1.19"
+    "@cosyte/dates": "^0.2.0",
+    "@cosyte/synth": "^0.1.14",
+    "@cosyte/x12": "^0.2.0"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.2.15"
+    "@cosyte/deid": "^0.2.17"
   }
 }
 ```
@@ -134,7 +136,8 @@ The starter's code, every file of `x12-remittance/` as this release holds it, ex
 
 ```js title="x12-remittance/src/main.js"
 // @ts-check
-import { toISO } from "@cosyte/x12";
+import { toISO } from "@cosyte/dates";
+import { toObject } from "@cosyte/x12";
 import { balanceChecks, describeClaim, readRemittance, syntheticRemittance } from "./remittance.js";
 
 const SEED = 42;
@@ -155,12 +158,14 @@ console.log(`  ${segmentIds.join(" ")}`);
 
 /**
  * A `CCYYMMDD` date (BPR-16, PLB-02) as `YYYY-MM-DD`. Those elements always carry the `D8` shape, so
- * `toISO` reads them; a value that is not a calendar date prints as sent.
+ * `toObject` from @cosyte/x12 reads them into date parts and `toISO` from @cosyte/dates writes those
+ * parts; a value that is not a calendar date prints as sent.
  *
  * @param {string} value
  */
 function day(value) {
-  return toISO({ formatQualifier: "D8", value }) ?? value;
+  const parts = toObject({ formatQualifier: "D8", value });
+  return parts === undefined ? value : toISO(parts);
 }
 
 /** @param {import("@cosyte/x12").X12RemitParty | undefined} party */

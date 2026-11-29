@@ -1,4 +1,5 @@
 // @ts-check
+import { Buffer } from "node:buffer";
 import { Dictionary, parseDicom } from "@cosyte/dicom";
 import { deidentifyHeader, displayValue, identifyingValues, readMetadata } from "./dicom.js";
 import { syntheticCtHeader } from "./part10.js";
@@ -75,7 +76,7 @@ console.log(`UIDs remapped: ${uidMap.size} (the map links output to source: keep
 
 // A check you can keep in your own pipeline: no identifying value from the input survives in the
 // written file, and the manifest names attributes and actions but never a value.
-const outputText = bytes.toString("latin1");
+const outputText = Buffer.from(bytes).toString("latin1");
 const manifestText = JSON.stringify(manifest);
 const identifiers = identifyingValues(input);
 const leaked = identifiers.filter((value) => outputText.includes(value));

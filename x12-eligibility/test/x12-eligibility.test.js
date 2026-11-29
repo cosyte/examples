@@ -252,7 +252,7 @@ test("a rejected inquiry reads as a rejection, not as a member with no benefits"
   const [condition] = eligibility.aaaConditions;
   assert.ok(condition);
   assert.equal(describeRejection(condition), "subscriber (HL 3): reject reason 72, follow-up action C");
-  // The @cosyte/x12 0.1 line bundles no AAA code descriptions, so each code it reads also raises a
+  // The @cosyte/x12 0.2 line bundles no AAA code descriptions, so each code it reads also raises a
   // warning.
   assert.deepEqual(
     eligibility.warnings.map((warning) => warning.code),

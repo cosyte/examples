@@ -1,5 +1,6 @@
 // @ts-check
-import { toISO } from "@cosyte/x12";
+import { toISO } from "@cosyte/dates";
+import { toObject } from "@cosyte/x12";
 import { balanceChecks, describeClaim, readRemittance, syntheticRemittance } from "./remittance.js";
 
 const SEED = 42;
@@ -20,12 +21,14 @@ console.log(`  ${segmentIds.join(" ")}`);
 
 /**
  * A `CCYYMMDD` date (BPR-16, PLB-02) as `YYYY-MM-DD`. Those elements always carry the `D8` shape, so
- * `toISO` reads them; a value that is not a calendar date prints as sent.
+ * `toObject` from @cosyte/x12 reads them into date parts and `toISO` from @cosyte/dates writes those
+ * parts; a value that is not a calendar date prints as sent.
  *
  * @param {string} value
  */
 function day(value) {
-  return toISO({ formatQualifier: "D8", value }) ?? value;
+  const parts = toObject({ formatQualifier: "D8", value });
+  return parts === undefined ? value : toISO(parts);
 }
 
 /** @param {import("@cosyte/x12").X12RemitParty | undefined} party */

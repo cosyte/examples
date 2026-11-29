@@ -97,10 +97,9 @@ on synthetic data.
   with `TRANSFORM_RESOURCE_INVALID`.
 - `deidentifyFhir` from `@cosyte/deid` de-identifies each Bundle: no PID value is left in it, in the
   manifest, or in the residual list, a ZIP code keeps at most three digits, the Bundle reads back
-  with `@cosyte/fhir` with no new issue, and the clinical codes are unchanged. One locus is blocked,
-  and only that one: the data-absent-reason extension on `MessageHeader.source.endpoint`, which the
-  pass drops because it writes no extension on a primitive value (`EXPECTED_BLOCKED_LOCI` in
-  `test/integration/support.js`).
+  with `@cosyte/fhir` with no new issue, and the clinical codes are unchanged. No locus is blocked:
+  the pass keeps the data-absent-reason extension the transform writes on
+  `MessageHeader.source.endpoint` (`EXPECTED_BLOCKED_LOCI` in `test/integration/support.js`).
 - One animal patient goes through every package. `generateAdt({ subject: "animal" })` from
   `@cosyte/synth` writes a veterinary ADT (the pet's name in `PID-5`, a microchip in `PID-3`, the
   species in `PID-35`, the breed in `PID-36`, the owner in an `NK1`). It crosses a real MLLP link on
