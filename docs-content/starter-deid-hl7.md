@@ -88,10 +88,10 @@ Manifest (value-free: locus, category, transform, disposition, code):
   PID-13       PHONE        redact       removed      DEID_CATEGORY_REMOVED
   PID-19       SSN          redact       removed      DEID_CATEGORY_REMOVED
 
-Unexamined residuals (value-free: 19 positions passed through without a rule):
+Unexamined residuals (value-free: 20 positions passed through without a rule):
   MSH-1 MSH-2 MSH-3 MSH-4 MSH-5 MSH-6 MSH-9.1 MSH-9.2 MSH-10 MSH-11 MSH-12
   EVN-1
-  PID-1 PID-8
+  PID-1 PID-3.4 PID-8
   PV1-1 PV1-2 PV1-3.1 PV1-3.2 PV1-3.3
 
 Input identifiers checked: 7
@@ -123,9 +123,9 @@ The starter's code, every file of `deid-hl7/` as this release holds it, except i
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/deid": "^0.1.0",
-    "@cosyte/hl7": "^0.1.0",
-    "@cosyte/synth": "^0.1.0"
+    "@cosyte/deid": "^0.2.15",
+    "@cosyte/hl7": "^0.1.17",
+    "@cosyte/synth": "^0.1.13"
   }
 }
 ```

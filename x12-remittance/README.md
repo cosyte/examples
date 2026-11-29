@@ -38,13 +38,13 @@ Payer: PLACEHOLDER BENEFIT ADMIN (REF 2U SYN99074)
 Payee: MOCK CARE ASSOCIATES (XX 5462419363)
 
 Claim 1 (patient control number and payer claim number present)
-  status                 1 Processed as Primary
+  status                 1 (no bundled description)
   charged                1803.00
   paid                   1733.00
   patient responsibility 70.00
   claim adjustments      none
   line 1                 HC:99214:25, charged 1803.00, paid 1733.00
-    adjustment           PR 1 70.00: Patient Responsibility, Deductible Amount
+    adjustment           PR 1 70.00: Patient Responsibility, (no bundled description)
 
 Provider-level adjustments (PLB): none
 
@@ -100,11 +100,13 @@ on synthetic data.
    typed 835: the `BPR` payment, the `TRN` trace, the payer and payee, each `CLP` claim with its `CAS`
    adjustments and `SVC` service lines, and any `PLB` provider-level adjustments. Every amount is an
    `X12Decimal`, never a float, and an amount the sender left out reads `undefined`, not zero.
-3. The claim status description (`CLP-02`) and each adjustment reason (`CAS`, a CARC) come from the
-   code snapshots `@cosyte/x12` bundles, on `claim.claimStatusDescription` and
-   `adjustment.reasonDescription`. The names of the four group codes come from a short table in
-   `src/remittance.js`, taken from `@cosyte/x12`'s documentation of `CLAIM_ADJUSTMENT_GROUP_CODES`:
-   the package exports the codes, not their names.
+3. The claim status (`CLP-02`) and each adjustment reason (`CAS`, a CARC) are codes. `@cosyte/x12`
+   bundles both code lists without their description text, so `claim.claimStatusDescription` and
+   `adjustment.reasonDescription` read `undefined`, and the starter prints
+   `(no bundled description)`. To show descriptions, pass a table you hold to the lookups, for
+   example `lookupCarc(code, { descriptions: yourTable })`. The names of the four group codes come
+   from a short table in `src/remittance.js`, taken from `@cosyte/x12`'s documentation of
+   `CLAIM_ADJUSTMENT_GROUP_CODES`: the package exports the codes, not their names.
 4. `balanceChecks` recomputes the three equations with `X12Decimal` arithmetic:
    - service line: `SVC-02` charge = `SVC-03` payment + the line's adjustments
    - claim: `CLP-03` charge = `CLP-04` payment + every adjustment on the claim and its lines
@@ -124,8 +126,8 @@ The code is in [`src/remittance.js`](src/remittance.js) and [`src/main.js`](src/
 - The synthetic 835 is built to exercise the reader, not to pass a trading partner's edits. For
   example it names `ACH` as the payment method without the bank routing elements that go with it, and
   the payer and payee share one address.
-- Descriptions come from the subsets `@cosyte/x12` bundles. A claim status or CARC outside them
-  prints as the code with "(no bundled description)". Remark codes (`LQ`, `MOA`), supplemental
+- The claim status and CARC lists `@cosyte/x12` bundles carry no description text, so every claim
+  status and CARC prints as the code with "(no bundled description)". Remark codes (`LQ`, `MOA`), supplemental
   amounts (`AMT`), and service dates are on the model and are not printed.
 - The balance check says whether the 835 adds up. It does not check the amounts against your contract
   or against the claim you sent.

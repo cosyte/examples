@@ -24,9 +24,9 @@ Node 22 or later.
 ## Expected output
 
 ```text
-Synthetic E1381-framed upload from @cosyte/synth (seed 1033), 494 bytes:
+Synthetic E1381-framed upload from @cosyte/synth (seed 1033), 485 bytes:
   Frame  End  Checksum  Record
-  1      ETX  05 ok     H, 37 characters
+  1      ETX  A3 ok     H, 28 characters
   2      ETX  26 ok     P, 60 characters
   3      ETX  1C ok     O, 47 characters
   4      ETX  DD ok     R, 55 characters
@@ -39,8 +39,8 @@ Synthetic E1381-framed upload from @cosyte/synth (seed 1033), 494 bytes:
 
 Message 1: results
   Delimiters    field |  repeat \  component ^  escape &
-  Sender (H.5)  not sent
-  Other fields  H.3 FIXTURE-HOST, H.4 MOCK-CHEM^ModelC^2
+  Sender (H.5)  FIXTURE-HOST
+  Other fields  H.12 T
   Patient       practice ID and laboratory ID sent
   Order         specimen ID sent, priority R
 
@@ -57,8 +57,7 @@ Record warnings: 0
 
 Every frame's checksum is verified before its record is parsed. The flag and status columns show the
 code the analyzer sent beside the meaning `@cosyte/astm` gives it, and `Active final results` counts
-the results whose status is a plain `F`: a correction or a cancellation never counts. The sender reads
-`not sent` because of where `@cosyte/synth` writes it: see [Limits](#limits).
+the results whose status is a plain `F`: a correction or a cancellation never counts.
 
 ## Test
 
@@ -113,9 +112,6 @@ The code is in [`src/results.js`](src/results.js) and [`src/main.js`](src/main.j
 
 ## Limits
 
-- On the 0.1 line, `@cosyte/synth` writes its sender and analyzer identifiers into H.3 and H.4,
-  which E1394 defines as the message control ID and the access password, so the sender reads
-  `not sent` and both identifiers are listed under other fields.
 - On the 0.1 line, `@cosyte/synth` writes each test's name and LOINC after the local code, in
   components 5 and 6 of the Universal Test ID, instead of components 2 and 1. `@cosyte/astm` models
   components 1 to 4 and keeps the rest verbatim in `universalTestId.components` without reading them

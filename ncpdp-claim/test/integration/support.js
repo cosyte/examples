@@ -96,7 +96,14 @@ export function checkDeid(wire, label) {
   });
   const birthDate = fieldValue(findSegment(input.segments, "01"), "C4");
   if (birthDate !== undefined) {
-    assert.equal(fieldValue(findSegment(output.segments, "01"), "C4"), birthDate.slice(0, 4), `${label}: C4 keeps more than its year`);
+    const keptBirthDate = fieldValue(findSegment(output.segments, "01"), "C4");
+    // A birth year that shows an age over 89 is removed, not kept: the policy measures the age by
+    // year alone, against the UTC year the pass runs in.
+    if (new Date().getUTCFullYear() - Number(birthDate.slice(0, 4)) >= 90) {
+      assert.equal(keptBirthDate ?? "", "", `${label}: C4 keeps a birth year that shows an age over 89`);
+    } else {
+      assert.equal(keptBirthDate, birthDate.slice(0, 4), `${label}: C4 keeps more than its year`);
+    }
   }
   return values.length;
 }

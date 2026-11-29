@@ -21,8 +21,9 @@ Libraries: [`@cosyte/x12`](https://docs.cosyte.com/x12/),
   `CLP` claim with its `CAS` adjustments and `SVC` service lines, and any `PLB` provider-level
   adjustments. Every amount is an `X12Decimal`, never a float, and an amount the sender left out
   reads `undefined`, not zero.
-- **Codes with their meaning.** The claim status (`CLP-02`) and each adjustment reason (a CARC) come
-  with descriptions from the code snapshots `@cosyte/x12` bundles.
+- **Codes, and where their meaning comes from.** The claim status (`CLP-02`) and each adjustment
+  reason (a CARC) print as codes: `@cosyte/x12` bundles these lists without description text, and
+  its lookups take a table of your own (`{ descriptions: yourTable }`) to show one.
 - **The balance check.** `balanceChecks` recomputes the service line, claim and payment equations
   with `X12Decimal` arithmetic. An amount that did not decode makes its equation "not evaluable"
   instead of counting as zero.
@@ -79,13 +80,13 @@ Payer: PLACEHOLDER BENEFIT ADMIN (REF 2U SYN99074)
 Payee: MOCK CARE ASSOCIATES (XX 5462419363)
 
 Claim 1 (patient control number and payer claim number present)
-  status                 1 Processed as Primary
+  status                 1 (no bundled description)
   charged                1803.00
   paid                   1733.00
   patient responsibility 70.00
   claim adjustments      none
   line 1                 HC:99214:25, charged 1803.00, paid 1733.00
-    adjustment           PR 1 70.00: Patient Responsibility, Deductible Amount
+    adjustment           PR 1 70.00: Patient Responsibility, (no bundled description)
 
 Provider-level adjustments (PLB): none
 
@@ -120,11 +121,11 @@ The starter's code, every file of `x12-remittance/` as this release holds it, ex
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/synth": "^0.1.0",
-    "@cosyte/x12": "^0.1.0"
+    "@cosyte/synth": "^0.1.13",
+    "@cosyte/x12": "^0.1.19"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.1.0"
+    "@cosyte/deid": "^0.2.15"
   }
 }
 ```

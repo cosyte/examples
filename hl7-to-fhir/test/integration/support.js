@@ -472,7 +472,8 @@ export function checkAnimal(sent, ack, receipt, label) {
   }
 
   // @cosyte/transform, read back with @cosyte/fhir: the patient-animal extension carries both parts,
-  // and the Patient validates against the veterinary starter profile.
+  // and the Patient validates against the veterinary starter profile. Its one finding is the
+  // validator saying it did not check the extension against the extension's own profile.
   const patient = bundleEntries(receipt.bundle).find((entry) => entry.type === "Patient");
   assert.ok(patient, `${label}: no Patient`);
   const animal = readPatientAnimal(patient.resource);
@@ -485,7 +486,14 @@ export function checkAnimal(sent, ack, receipt, label) {
   }
   const profiles = [...STARTER_PROFILES, VETERINARY_PATIENT_STARTER];
   const { issues: found } = validateResource(patient.resource, { mode: "strict", profiles });
-  assert.deepEqual(found, [], `${label}: the Patient has issues under the veterinary starter profile`);
+  const unchecked = {
+    code: "PROFILE_CONSTRAINT_UNCHECKED",
+    severity: "information",
+    type: "informational",
+    expression: "Patient.extension",
+    uncheckedConstraint: "type-profile",
+  };
+  assert.deepEqual(found, [unchecked], `${label}: the Patient has issues under the veterinary starter profile`);
   assertAbsent(JSON.stringify(receipt.issues), secrets, `${label}: the transform diagnostics`);
 
   // @cosyte/deid on the HL7 v2 message: species and breed kept, the pet's name, the microchip and the
