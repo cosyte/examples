@@ -117,7 +117,7 @@ The starter's code, every file of `astm-lab-results/` as this release holds it, 
   },
   "dependencies": {
     "@cosyte/astm": "^0.2.0",
-    "@cosyte/synth": "^0.1.14"
+    "@cosyte/synth": "^0.1.16"
   }
 }
 ```

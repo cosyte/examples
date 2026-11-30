@@ -71,7 +71,7 @@ What `npm start` prints, as the starter's README gives it. This section and the 
 ```text
 == The CLI: cosyte from node_modules/.bin
 $ cosyte --version
-0.1.15
+0.2.0
 exit 0
 
 == Synthetic input from @cosyte/synth
@@ -130,7 +130,7 @@ exit 0
 
 == 6. redact: a de-identified copy via @cosyte/deid (exit 1, and no copy, if it blocks a locus)
 $ cosyte redact out/adt-a01.hl7 > out/adt-a01.redacted.hl7
-cosyte: redact: delegated to @cosyte/deid 0.2.17: Safe-Harbor-transformed per the configured policy
+cosyte: redact: delegated to @cosyte/deid 0.2.20: Safe-Harbor-transformed per the configured policy
 cosyte: redact: DATES generalize MSH-7[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: DATES generalize EVN-2[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: MRN redact PID-3[0] x1 removed DEID_CATEGORY_REMOVED
@@ -168,13 +168,13 @@ The starter's code, every file of `cli-tour/` as this release holds it, except i
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/cli": "^0.1.15",
-    "@cosyte/hl7": "^0.1.17",
-    "@cosyte/synth": "^0.1.14"
+    "@cosyte/cli": "^0.2.0",
+    "@cosyte/hl7": "^0.2.0",
+    "@cosyte/synth": "^0.1.16"
   },
   "devDependencies": {
-    "@cosyte/ccda": "^0.1.12",
-    "@cosyte/fhir": "^0.1.19",
+    "@cosyte/ccda": "^0.2.0",
+    "@cosyte/fhir": "^0.2.0",
     "@cosyte/x12": "^0.2.0"
   }
 }

@@ -127,7 +127,7 @@ test("the de-identified Bundle parses back and keeps the clinical codes byte for
     const { message, bundle } = convertToFhir(wire);
     const { document, manifest } = deidentifyFhir(bundle);
     const text = serializeResource(document);
-    assert.equal(resourceType(parseResource(text).resource), "Bundle", `${kind}: the de-identified Bundle does not read back`);
+    assert.equal(resourceType(parseResource(text)), "Bundle", `${kind}: the de-identified Bundle does not read back`);
     assert.deepEqual(blockedLoci(manifest), EXPECTED_BLOCKED_LOCI, `${kind}: de-identification blocked an unexpected locus`);
 
     const before = JSON.parse(serializeResource(bundle));

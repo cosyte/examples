@@ -203,13 +203,13 @@ export function checkMessage(wire, label) {
   const { document, manifest, unexaminedResiduals } = deidentifyFhir(bundle);
   const text = serializeResource(document);
   const reread = parseResource(text);
-  assert.equal(resourceType(reread.resource), "Bundle", `${label}: the de-identified Bundle does not read back`);
-  // De-identification adds no read issue of its own: the Bundle reads back with the issues the
-  // converted Bundle reads back with (an information note on a decimal, for example).
+  assert.equal(resourceType(reread), "Bundle", `${label}: the de-identified Bundle does not read back`);
+  // De-identification adds no read warning of its own: the Bundle reads back with the warnings the
+  // converted Bundle reads back with (the decimal precision warning, for example).
   assert.deepEqual(
-    reread.issues,
-    parseResource(serializeResource(bundle)).issues,
-    `${label}: the de-identified Bundle reads back with new issues`,
+    reread.warnings,
+    parseResource(serializeResource(bundle)).warnings,
+    `${label}: the de-identified Bundle reads back with new warnings`,
   );
   assert.ok(manifest.length > 0, `${label}: de-identification acted on nothing`);
   assert.deepEqual(blockedLoci(manifest), EXPECTED_BLOCKED_LOCI, `${label}: a locus was blocked`);
@@ -364,6 +364,9 @@ export function animalLocus(bundle, part) {
 
 const PATIENT_ANIMAL_URL = "http://hl7.org/fhir/StructureDefinition/patient-animal";
 
+/** The manifest code @cosyte/deid gives the removal of the display text beside a code. */
+export const DISPLAY_TEXT_REMOVED = "DEID_DISPLAY_TEXT_REMOVED";
+
 /**
  * What the receiving end of the animal pipeline does with each message it is handed by the MLLP
  * listener: parse it with @cosyte/hl7 and convert it with @cosyte/transform (the starter's
@@ -486,7 +489,7 @@ export function checkAnimal(sent, ack, receipt, label) {
   const profiles = [...STARTER_PROFILES, VETERINARY_PATIENT_STARTER];
   const { issues: found } = validateResource(patient.resource, { mode: "strict", profiles });
   const unchecked = {
-    code: "PROFILE_CONSTRAINT_UNCHECKED",
+    code: "FHIR_PROFILE_CONSTRAINT_UNCHECKED",
     severity: "information",
     type: "informational",
     expression: "Patient.extension",
@@ -495,14 +498,16 @@ export function checkAnimal(sent, ack, receipt, label) {
   assert.deepEqual(found, [unchecked], `${label}: the Patient has issues under the veterinary starter profile`);
   assertAbsent(JSON.stringify(receipt.issues), secrets, `${label}: the transform diagnostics`);
 
-  // @cosyte/deid on the HL7 v2 message: species and breed kept, the pet's name, the microchip and the
-  // owner's name removed, each with its manifest row.
+  // @cosyte/deid on the HL7 v2 message: the species and breed codes kept and their display text
+  // removed, the pet's name, the microchip and the owner's name removed, each with its manifest row.
   const hl7 = receipt.hl7;
   assert.ok(hl7.document.patient, `${label}: no typed patient after de-identification`);
   for (const part of /** @type {const} */ (["species", "breed"])) {
     const field = part === "species" ? "PID-35" : "PID-36";
-    const declared = hl7.manifest.some((entry) => entry.locus.startsWith(field));
-    assert.equal(assertCarried(`${label} hl7 deid`, part, source[part], codedFromCwe(hl7.document.patient[part]), declared), "kept");
+    const declared = hl7.manifest.some((entry) => entry.locus === `${field}[0].2` && entry.code === DISPLAY_TEXT_REMOVED);
+    const after = codedFromCwe(hl7.document.patient[part]);
+    assert.equal(assertCarried(`${label} hl7 deid`, part, source[part], after, declared), "declared");
+    assert.deepEqual(after, { code: source[part].code, text: undefined }, `${label} hl7 deid: ${part} lost its code or kept its text`);
   }
   const removed = hl7.manifest.filter((entry) => entry.disposition === "removed").map((entry) => entry.locus);
   for (const locus of ["PID-5", `PID-3[${source.microchipIndex}]`, "NK1-2"]) {
@@ -542,8 +547,9 @@ function checkFhirAnimal(result, before, source, label) {
   /** @type {Record<"species" | "breed", "kept" | "declared">} */
   const outcome = { species: "declared", breed: "declared" };
   for (const part of /** @type {const} */ (["species", "breed"])) {
-    // Any manifest row at the locus records what the pass did there.
-    const declared = manifest.some((entry) => entry.locus === animalLocus(before, part));
+    // Any manifest row at the locus, or inside it, records what the pass did there.
+    const locus = animalLocus(before, part);
+    const declared = manifest.some((entry) => entry.locus === locus || entry.locus.startsWith(`${locus}.`));
     outcome[part] = assertCarried(label, part, source[part], kept[part], declared);
   }
   return outcome;

@@ -15,6 +15,6 @@
   },
   "dependencies": {
     "@cosyte/astm": "^0.2.0",
-    "@cosyte/synth": "^0.1.14"
+    "@cosyte/synth": "^0.1.16"
   }
 }

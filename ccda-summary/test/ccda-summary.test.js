@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { RXNORM, parseCcda } from "@cosyte/ccda";
+import { RXNORM_OID, parseCcda } from "@cosyte/ccda";
 import { summarize, syntheticCcdXml } from "../src/ccda.js";
 
 const run = promisify(execFile);
@@ -76,7 +76,7 @@ test("the summary agrees with the XML it was parsed from", () => {
   for (const cd of coded) {
     assert.ok(cd?.code !== undefined && xml.includes(`code="${cd.code}"`), "a code is not in the document");
   }
-  for (const med of medications) assert.equal(med.drug?.codeSystem, RXNORM);
+  for (const med of medications) assert.equal(med.drug?.codeSystem, RXNORM_OID);
 
   // The patient comes from the recordTarget, and the medical record number is one of its identifiers.
   const patient = doc.getPatient();

@@ -1,5 +1,5 @@
 // @ts-check
-import { ICD10_CM, LOINC, NCI_ROUTE, NDC, RXNORM, SNOMED_CT, UNII, serializeCcda } from "@cosyte/ccda";
+import { ICD10_CM_OID, LOINC_OID, NCI_ROUTE_OID, NDC_OID, RXNORM_OID, SNOMED_CT_OID, UNII_OID, serializeCcda } from "@cosyte/ccda";
 import { generateCcd } from "@cosyte/synth/ccda";
 
 /** @typedef {import("@cosyte/ccda").CcdaDocument} CcdaDocument */
@@ -7,13 +7,13 @@ import { generateCcd } from "@cosyte/synth/ccda";
 
 // A C-CDA code names its code system by OID. @cosyte/ccda exports the OIDs; we add the names.
 const CODE_SYSTEM_NAMES = new Map([
-  [SNOMED_CT, "SNOMED CT"],
-  [ICD10_CM, "ICD-10-CM"],
-  [RXNORM, "RxNorm"],
-  [LOINC, "LOINC"],
-  [NCI_ROUTE, "NCI Thesaurus"],
-  [NDC, "NDC"],
-  [UNII, "UNII"],
+  [SNOMED_CT_OID, "SNOMED CT"],
+  [ICD10_CM_OID, "ICD-10-CM"],
+  [RXNORM_OID, "RxNorm"],
+  [LOINC_OID, "LOINC"],
+  [NCI_ROUTE_OID, "NCI Thesaurus"],
+  [NDC_OID, "NDC"],
+  [UNII_OID, "UNII"],
 ]);
 
 /**
