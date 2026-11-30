@@ -124,10 +124,10 @@ The starter's code, every file of `ncpdp-claim/` as this release holds it, excep
   },
   "dependencies": {
     "@cosyte/ncpdp": "^0.2.0",
-    "@cosyte/synth": "^0.1.14"
+    "@cosyte/synth": "^0.1.16"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.2.17"
+    "@cosyte/deid": "^0.2.20"
   }
 }
 ```

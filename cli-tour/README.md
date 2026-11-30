@@ -24,7 +24,7 @@ Node 22 or later, and bash. `npm start` runs `bash tour.sh`; after `npm install`
 ```text
 == The CLI: cosyte from node_modules/.bin
 $ cosyte --version
-0.1.15
+0.2.0
 exit 0
 
 == Synthetic input from @cosyte/synth
@@ -83,7 +83,7 @@ exit 0
 
 == 6. redact: a de-identified copy via @cosyte/deid (exit 1, and no copy, if it blocks a locus)
 $ cosyte redact out/adt-a01.hl7 > out/adt-a01.redacted.hl7
-cosyte: redact: delegated to @cosyte/deid 0.2.17: Safe-Harbor-transformed per the configured policy
+cosyte: redact: delegated to @cosyte/deid 0.2.20: Safe-Harbor-transformed per the configured policy
 cosyte: redact: DATES generalize MSH-7[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: DATES generalize EVN-2[0] x1 transformed DEID_RESIDUAL_RETAINED
 cosyte: redact: MRN redact PID-3[0] x1 removed DEID_CATEGORY_REMOVED
@@ -197,7 +197,7 @@ a step fails. The code is in [`tour.sh`](tour.sh) and [`src/make-fixtures.js`](s
   Bundle on stdout carry the patient's values, because that output is the data you asked for.
 - `validate` calls an HL7 v2 message valid when it parses; parser warnings are shown but do not fail
   it. It is not a conformance check against a profile.
-- On the 0.2 line, the `@cosyte/transform` that `@cosyte/cli` installs has no converter for phone
+- On the 0.3 line, the `@cosyte/transform` that `@cosyte/cli` installs has no converter for phone
   numbers, so the Bundle's `Patient` has no `telecom`. The drop is reported as a finding.
 
 ## Synthetic data
@@ -211,6 +211,6 @@ into `out/`, and nothing it generates is committed.
 The `@cosyte/*` versions are set in [`package.json`](package.json). After changing one, run
 `npm install` to refresh `package-lock.json`, then `npm test`. The tour prints `cosyte --version`
 first, so you can tell which CLI produced your output. `@cosyte/cli` and this starter both depend on
-the 0.1 line of `@cosyte/hl7`, so npm installs one copy.
+the 0.2 line of `@cosyte/hl7`, so npm installs one copy.
 
 Need it built, or hosted and run for you? [Talk to us](https://cosyte.com/integration-services?utm_source=github&utm_medium=readme&utm_campaign=evergreen&utm_content=examples).

@@ -110,11 +110,11 @@ The starter's code, every file of `ccda-summary/` as this release holds it, exce
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/ccda": "^0.1.12",
-    "@cosyte/synth": "^0.1.14"
+    "@cosyte/ccda": "^0.2.0",
+    "@cosyte/synth": "^0.1.16"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.2.17",
+    "@cosyte/deid": "^0.2.20",
     "@cosyte/terminology": "^0.2.0"
   }
 }
@@ -124,7 +124,7 @@ The starter's code, every file of `ccda-summary/` as this release holds it, exce
 
 ```js title="ccda-summary/src/ccda.js"
 // @ts-check
-import { ICD10_CM, LOINC, NCI_ROUTE, NDC, RXNORM, SNOMED_CT, UNII, serializeCcda } from "@cosyte/ccda";
+import { ICD10_CM_OID, LOINC_OID, NCI_ROUTE_OID, NDC_OID, RXNORM_OID, SNOMED_CT_OID, UNII_OID, serializeCcda } from "@cosyte/ccda";
 import { generateCcd } from "@cosyte/synth/ccda";
 
 /** @typedef {import("@cosyte/ccda").CcdaDocument} CcdaDocument */
@@ -132,13 +132,13 @@ import { generateCcd } from "@cosyte/synth/ccda";
 
 // A C-CDA code names its code system by OID. @cosyte/ccda exports the OIDs; we add the names.
 const CODE_SYSTEM_NAMES = new Map([
-  [SNOMED_CT, "SNOMED CT"],
-  [ICD10_CM, "ICD-10-CM"],
-  [RXNORM, "RxNorm"],
-  [LOINC, "LOINC"],
-  [NCI_ROUTE, "NCI Thesaurus"],
-  [NDC, "NDC"],
-  [UNII, "UNII"],
+  [SNOMED_CT_OID, "SNOMED CT"],
+  [ICD10_CM_OID, "ICD-10-CM"],
+  [RXNORM_OID, "RxNorm"],
+  [LOINC_OID, "LOINC"],
+  [NCI_ROUTE_OID, "NCI Thesaurus"],
+  [NDC_OID, "NDC"],
+  [UNII_OID, "UNII"],
 ]);
 
 /**

@@ -54,8 +54,8 @@ Transform diagnostics (severity, code, v2 location, FHIR path):
   information  TRANSFORM_SEGMENT_NOT_EMITTED       EVN[1]
 
 Validation with @cosyte/fhir (strict mode, starter-kit profiles):
-  Bundle         errors 0, warnings 0, information 1 (RESOURCE_NOT_MODELED)
-  MessageHeader  errors 0, warnings 0, information 1 (RESOURCE_NOT_MODELED)
+  Bundle         errors 0, warnings 0, information 1 (FHIR_RESOURCE_NOT_MODELED)
+  MessageHeader  errors 0, warnings 0, information 1 (FHIR_RESOURCE_NOT_MODELED)
   Patient        errors 0, warnings 0, information 0
   Encounter      errors 0, warnings 0, information 0
   Total          0 fatal, 0 errors, 0 warnings, 2 information
@@ -106,20 +106,22 @@ on synthetic data.
   127.0.0.1 (`@cosyte/mllp`), whose listener runs the rest before it answers AA: `@cosyte/hl7` reads
   `patient.species` and `patient.breed`, `@cosyte/transform` writes them to the `patient-animal`
   extension, `readPatientAnimal` from `@cosyte/fhir` reads them back, the Patient validates against
-  `VETERINARY_PATIENT_STARTER` with one finding only, an informational `PROFILE_CONSTRAINT_UNCHECKED`
-  (`type-profile`) that says the extension was not checked against its own profile, and
-  `@cosyte/deid` de-identifies the HL7 v2 message and the Bundle.
+  `VETERINARY_PATIENT_STARTER` with one finding only, an informational
+  `FHIR_PROFILE_CONSTRAINT_UNCHECKED` (`type-profile`) that says the extension was not checked
+  against its own profile, and `@cosyte/deid` de-identifies the HL7 v2 message and the Bundle.
   At every step species and breed come out as they went in, or the step says it lost them (an issue,
   or a manifest row); a step that loses either with no word fails the test. Every de-identified
   output keeps no pet name, microchip, record number, owner name, street, city, phone, or birth
   date. The seeds cover a horse, a dog, a cat, and cattle.
-- The HL7 v2 de-identification keeps `PID-35` and `PID-36` and removes `PID-5`, the microchip in
-  `PID-3`, and the owner's name in `NK1-2`.
+- The HL7 v2 de-identification keeps the codes in `PID-35` and `PID-36` and removes their display
+  text, each removal with its own `DEID_DISPLAY_TEXT_REMOVED` row in the manifest, since display
+  text is typed by a person and can carry a name. It removes `PID-5`, the microchip in `PID-3`, and
+  the owner's name in `NK1-2`.
 - The FHIR de-identification runs twice, to show its default and its opt-in side by side. By
   default it blocks every extension value, the `patient-animal` extension included, so the Bundle
   it returns has no species or breed, and each of the two has its own row in the manifest. With
-  `deidentifyFhir(bundle, { keepPatientAnimal: true })` it keeps the coded species and breed as they
-  went in. Turn it on only when the codes come from a terminology you trust: the pass keeps a code
+  `deidentifyFhir(bundle, { keepPatientAnimal: true })` it keeps the species and breed codes and
+  removes their display text, each removal with its own `DEID_DISPLAY_TEXT_REMOVED` row. Turn it on only when the codes come from a terminology you trust: the pass keeps a code
   without reading it, so a name written as a code would pass through.
 - The full suite runs the same checks over 250 seeds of every kind, and over 250 seeds of each animal
   ADT trigger (A01, A04, A08).
@@ -161,15 +163,15 @@ The code is in [`src/convert.js`](src/convert.js) and [`src/main.js`](src/main.j
 
 ## Limits
 
-- On the 0.1 line, `@cosyte/fhir` has no structural schema for `Bundle` or `MessageHeader`. For
+- On the 0.2 line, `@cosyte/fhir` has no structural schema for `Bundle` or `MessageHeader`. For
   those two it checks the base resource elements and the safety rules, and reports
-  `RESOURCE_NOT_MODELED` (information) to say that their own elements were not checked. Zero errors
-  here is not a full FHIR conformance verdict.
+  `FHIR_RESOURCE_NOT_MODELED` (information) to say that their own elements were not checked. Zero
+  errors here is not a full FHIR conformance verdict.
 - The Patient carries `PID-3` (identifiers), `PID-5` (name), `PID-7` (birth date), `PID-8` (sex),
   and `PID-11` (address), and for an animal `PID-35` (species) and `PID-36` (breed) in the
   `patient-animal` extension. `PID-13` (phone), `PID-19` (SSN) and `PV1-3` (location) are dropped,
   each with a diagnostic.
-- On the 0.1 line of `@cosyte/fhir`, `resolvePath` returns a repeating element named by the last
+- On the 0.2 line of `@cosyte/fhir`, `resolvePath` returns a repeating element named by the last
   path segment (`entry`, `name.given`) as one list node rather than its items. `nodesAt` in
   [`src/convert.js`](src/convert.js) flattens it.
 - US Core profiles are not bundled with `@cosyte/fhir`. To validate against them, read each

@@ -60,11 +60,10 @@ diagnostics.
 
 ## Before you build on it
 
-- On the 0.1 line, `@cosyte/fhir` has no structural schema for `Bundle`, `MessageHeader` or
-  `Encounter`: it checks their base elements and the safety rules and reports `RESOURCE_NOT_MODELED`.
-  Zero errors here is not a full FHIR conformance verdict.
-- `PID-13` (phone) and `PV1-3` (location) are dropped with a diagnostic. `PID-19` (SSN) is dropped
-  without one on the 0.1 line of `@cosyte/transform`.
+- On the 0.2 line, `@cosyte/fhir` has no structural schema for `Bundle` or `MessageHeader`: it
+  checks their base elements and the safety rules and reports `FHIR_RESOURCE_NOT_MODELED`. Zero
+  errors here is not a full FHIR conformance verdict.
+- `PID-13` (phone), `PID-19` (SSN) and `PV1-3` (location) are dropped, each with a diagnostic.
 - US Core profiles are not bundled with `@cosyte/fhir`. To validate against them, load their
   StructureDefinitions and pass them as `profiles`.
 
@@ -102,8 +101,8 @@ Transform diagnostics (severity, code, v2 location, FHIR path):
   information  TRANSFORM_SEGMENT_NOT_EMITTED       EVN[1]
 
 Validation with @cosyte/fhir (strict mode, starter-kit profiles):
-  Bundle         errors 0, warnings 0, information 1 (RESOURCE_NOT_MODELED)
-  MessageHeader  errors 0, warnings 0, information 1 (RESOURCE_NOT_MODELED)
+  Bundle         errors 0, warnings 0, information 1 (FHIR_RESOURCE_NOT_MODELED)
+  MessageHeader  errors 0, warnings 0, information 1 (FHIR_RESOURCE_NOT_MODELED)
   Patient        errors 0, warnings 0, information 0
   Encounter      errors 0, warnings 0, information 0
   Total          0 fatal, 0 errors, 0 warnings, 2 information
@@ -132,14 +131,14 @@ The starter's code, every file of `hl7-to-fhir/` as this release holds it, excep
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/fhir": "^0.1.19",
-    "@cosyte/hl7": "^0.1.17",
-    "@cosyte/synth": "^0.1.14",
-    "@cosyte/transform": "^0.2.6"
+    "@cosyte/fhir": "^0.2.0",
+    "@cosyte/hl7": "^0.2.0",
+    "@cosyte/synth": "^0.1.16",
+    "@cosyte/transform": "^0.3.0"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.2.17",
-    "@cosyte/mllp": "^0.1.16",
+    "@cosyte/deid": "^0.2.20",
+    "@cosyte/mllp": "^0.1.17",
     "@cosyte/terminology": "^0.2.0"
   }
 }
@@ -204,7 +203,7 @@ export function convertToFhir(wire) {
 /**
  * The nodes an element path selects, in document order.
  *
- * `resolvePath` flattens the repeating elements it walks through, but on the @cosyte/fhir 0.1 line
+ * `resolvePath` flattens the repeating elements it walks through, but on the @cosyte/fhir 0.2 line
  * a repeating element named by the last segment (`entry`, `name.given`) comes back as one list node
  * rather than its items, so we flatten that list here too.
  *

@@ -83,7 +83,7 @@ on synthetic data.
   birth date are gone from it, the manifest, and the residual list; the birth time keeps its year,
   or is masked (`nullFlavor="MSK"`) when that year shows an age over 89.
   The pass blocks the section narratives, which breaks the entries' references into them, so
-  `NARRATIVE_REFERENCE_BROKEN` is the one new warning the output may read back with.
+  `CCDA_NARRATIVE_REFERENCE_BROKEN` is the one new warning the output may read back with.
 - The full suite runs the same checks over 150 seeds of each document type.
 
 ## How it works
@@ -98,8 +98,8 @@ on synthetic data.
    Observation the coded condition and its onset), `getMedications()` for the Medication Activities
    (drug, dose, route, frequency, status), and `getAllergies()` for the Allergy Concern Acts (the
    allergen, each reaction and its severity).
-4. A C-CDA names each code system by OID. `@cosyte/ccda` exports the OIDs (`SNOMED_CT`, `RXNORM`,
-   `ICD10_CM`, and others), and `src/ccda.js` maps them to the names we print.
+4. A C-CDA names each code system by OID. `@cosyte/ccda` exports the OIDs (`SNOMED_CT_OID`,
+   `RXNORM_OID`, `ICD10_CM_OID`, and others), and `src/ccda.js` maps them to the names we print.
 
 The code is in [`src/ccda.js`](src/ccda.js) and [`src/main.js`](src/main.js).
 

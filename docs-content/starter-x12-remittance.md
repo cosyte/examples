@@ -123,11 +123,11 @@ The starter's code, every file of `x12-remittance/` as this release holds it, ex
   },
   "dependencies": {
     "@cosyte/dates": "^0.2.0",
-    "@cosyte/synth": "^0.1.14",
+    "@cosyte/synth": "^0.1.16",
     "@cosyte/x12": "^0.2.0"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.2.17"
+    "@cosyte/deid": "^0.2.20"
   }
 }
 ```

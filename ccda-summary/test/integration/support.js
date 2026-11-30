@@ -124,7 +124,7 @@ export function checkDeid(xml, label) {
   const output = parseCcda(written);
   assert.equal(output.documentType, input.documentType, `${label}: the document type changed`);
   assert.deepEqual(
-    [...new Set(output.warnings.map((warning) => warning.code))].filter((code) => code !== "NARRATIVE_REFERENCE_BROKEN"),
+    [...new Set(output.warnings.map((warning) => warning.code))].filter((code) => code !== "CCDA_NARRATIVE_REFERENCE_BROKEN"),
     [],
     `${label}: the de-identified document reads back with new warnings`,
   );

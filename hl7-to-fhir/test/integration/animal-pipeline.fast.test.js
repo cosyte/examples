@@ -11,6 +11,7 @@ import { parseResource, readPatientAnimal, serializeResource } from "@cosyte/fhi
 import { generateAdt } from "@cosyte/synth/hl7";
 import {
   ANIMAL_TRIGGERS,
+  DISPLAY_TEXT_REMOVED,
   animalAdt,
   animalAfter,
   animalLocus,
@@ -65,13 +66,23 @@ test("by default the FHIR de-identification drops species and breed, each with a
   });
 });
 
-test("with keepPatientAnimal the FHIR de-identification keeps species and breed", { timeout: 30_000 }, async () => {
+test("with keepPatientAnimal the FHIR de-identification keeps the species and breed codes, not their display text", { timeout: 30_000 }, async () => {
   const { acks, receipts } = await sendOnce();
   MESSAGES.forEach(({ label, wire }, index) => {
     const receipt = receipts[index];
-    assert.deepEqual(checkAnimal(wire, acks[index], receipt, label).fhirKeepAnimal, { species: "kept", breed: "kept" }, label);
+    assert.deepEqual(checkAnimal(wire, acks[index], receipt, label).fhirKeepAnimal, { species: "declared", breed: "declared" }, label);
     const { species, breed } = animalSource(wire);
-    assert.deepEqual(animalAfter(receipt.fhirKeepAnimal, label), { species, breed }, `${label}: species or breed changed`);
+    assert.deepEqual(
+      animalAfter(receipt.fhirKeepAnimal, label),
+      { species: { code: species.code, text: undefined }, breed: { code: breed.code, text: undefined } },
+      `${label}: a species or breed code changed, or its display text was kept`,
+    );
+    const before = JSON.parse(serializeResource(receipt.bundle));
+    for (const part of /** @type {const} */ (["species", "breed"])) {
+      const display = `${animalLocus(before, part)}.coding[0].display`;
+      const rows = receipt.fhirKeepAnimal.manifest.filter((entry) => entry.locus === display && entry.code === DISPLAY_TEXT_REMOVED);
+      assert.equal(rows.length, 1, `${label}: the ${part} display text has no removal row of its own`);
+    }
   });
 });
 
@@ -95,7 +106,7 @@ test("the step check fails when a step drops species or breed with no issue", ()
   const receipt = receiveAnimal(Buffer.from(wire));
   const [patient] = resourcesOf(JSON.parse(serializeResource(receipt.bundle)), "Patient");
   delete patient.extension;
-  const animal = readPatientAnimal(parseResource(JSON.stringify(patient)).resource);
+  const animal = readPatientAnimal(parseResource(JSON.stringify(patient)));
   assert.equal(animal, undefined);
   assert.throws(() => assertCarried("transform", "species", source.species, codedFromConcept(animal?.species), false), lost);
 });

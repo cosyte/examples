@@ -133,7 +133,7 @@ The starter's code, every file of `x12-eligibility/` as this release holds it, e
   },
   "dependencies": {
     "@cosyte/dates": "^0.2.0",
-    "@cosyte/synth": "^0.1.14",
+    "@cosyte/synth": "^0.1.16",
     "@cosyte/x12": "^0.2.0"
   }
 }

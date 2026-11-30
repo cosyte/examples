@@ -154,7 +154,7 @@ The starter's code, every file of `dicom-metadata/` as this release holds it, ex
     "test:full": "node --test --experimental-test-coverage --test-coverage-include=test/integration/support.js --test-coverage-exclude=node_modules/** --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/*.test.js test/integration/*.test.js"
   },
   "dependencies": {
-    "@cosyte/deid": "^0.2.17",
+    "@cosyte/deid": "^0.2.20",
     "@cosyte/dicom": "^0.2.0"
   }
 }
