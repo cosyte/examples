@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@cosyte/ncpdp": "^0.2.0",
-    "@cosyte/synth": "^0.1.16"
+    "@cosyte/synth": "^0.1.17"
   },
   "devDependencies": {
-    "@cosyte/deid": "^0.2.20"
+    "@cosyte/deid": "^0.2.21"
   }
 }
