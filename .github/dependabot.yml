@@ -21,14 +21,25 @@ updates:
     cooldown:
       default-days: 1
     open-pull-requests-limit: 5
+    # Each group takes minor and patch updates only, so a major arrives in a pull request of its own
+    # and never holds the others back. The @cosyte packages depend on each other, so their majors
+    # move together, in every starter at once.
     groups:
       starters:
         patterns: ["*"]
+        update-types:
+          - minor
+          - patch
+      starters-major:
+        patterns:
+          - "@cosyte/*"
+        update-types:
+          - major
     commit-message:
       prefix: chore
       include: scope
 
-  # Keep the workflows' actions current, one grouped pull request a week.
+  # Keep the workflows' actions current, one grouped pull request a week and one for each major.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
@@ -36,9 +47,14 @@ updates:
     cooldown:
       default-days: 1
     open-pull-requests-limit: 5
+    # The group takes minor and patch updates only, so a major arrives in a pull request of its own
+    # and never holds the others back.
     groups:
       actions:
         patterns: ["*"]
+        update-types:
+          - minor
+          - patch
     # From v1.75.0 reviewdog/action-actionlint installs actionlint from a fork with `curl | bash`.
     # actionlint.yml runs rhysd/actionlint's own release, checked by SHA-256, so this action is
     # never proposed here.
