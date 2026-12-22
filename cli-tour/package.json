@@ -15,12 +15,12 @@
   },
   "dependencies": {
     "@cosyte/cli": "^0.2.0",
-    "@cosyte/hl7": "^0.2.0",
-    "@cosyte/synth": "^0.1.16"
+    "@cosyte/hl7": "^0.2.1",
+    "@cosyte/synth": "^0.1.17"
   },
   "devDependencies": {
     "@cosyte/ccda": "^0.2.0",
-    "@cosyte/fhir": "^0.2.0",
-    "@cosyte/x12": "^0.2.0"
+    "@cosyte/fhir": "^0.2.1",
+    "@cosyte/x12": "^0.2.1"
   }
 }
